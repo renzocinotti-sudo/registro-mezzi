@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f6fed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Registro Mezzi">
+  <title>Registro Mezzi · Componenti e manutenzione</title>
+  <meta name="description" content="Registro ordinato e preciso delle sostituzioni e manutenzioni dei tuoi mezzi di trasporto, con statistiche annuali e scadenze.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M7 20h18M9 20l1.6-5.2A2 2 0 0 1 12.5 13h7a2 2 0 0 1 1.9 1.4L23 20M10 23h2m10 0h2' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <style>
+/* ============================================================
+   Registro Mezzi — stylesheet
+   ============================================================ */
+
+:root {
+  --bg: #f4f6fa;
+  --bg-soft: #eef2f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f4f9;
+  --border: #e2e7f0;
+  --border-strong: #cfd7e5;
+  --text: #151a23;
+  --text-soft: #3b4453;
+  --muted: #667085;
+  --faint: #94a0b4;
+  --accent: #2f6fed;
+  --accent-hover: #1f5cd6;
+  --accent-soft: #e9f0ff;
+  --accent-ink: #1b4bb8;
+  --danger: #d92d20;
+  --danger-soft: #fef1f0;
+  --ok: #0e9f6e;
+  --ok-soft: #e6f7f1;
+  --warn: #c77700;
+  --warn-soft: #fff6e5;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px -14px rgba(16, 24, 40, .22);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --sidebar-w: 264px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #0e1117;
+  --bg-soft: #131822;
+  --surface: #171c25;
+  --surface-2: #1b212c;
+  --surface-3: #202836;
+  --border: #262f3d;
+  --border-strong: #334052;
+  --text: #e9edf5;
+  --text-soft: #c3cbd9;
+  --muted: #94a0b4;
+  --faint: #6f7c90;
+  --accent: #5b8cf7;
+  --accent-hover: #78a1ff;
+  --accent-soft: #1b2740;
+  --accent-ink: #a8c2ff;
+  --danger: #f97066;
+  --danger-soft: #2c1a1a;
+  --ok: #3ddc97;
+  --ok-soft: #12291f;
+  --warn: #fdb022;
+  --warn-soft: #2a2113;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 34px -18px rgba(0, 0, 0, .8);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+
+/* ---------- Layout ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 6px;
+}
+
+.brand-logo { color: var(--accent); display: flex; }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.brand-text strong { font-size: 15.5px; letter-spacing: -.2px; }
+.brand-text span { font-size: 11.5px; color: var(--muted); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; }
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: background .15s ease, color .15s ease;
+}
+
+.nav-btn svg { width: 19px; height: 19px; flex: 0 0 auto; opacity: .85; }
+
+.nav-btn:hover { background: var(--surface-3); color: var(--text); }
+
+.nav-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.nav-btn.is-active svg { opacity: 1; }
+
+.nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.nav-btn.is-active .nav-count { background: rgba(47, 111, 237, .16); color: var(--accent-ink); }
+
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+
+.ghost-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.ghost-btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+
+.theme-icon { font-size: 15px; line-height: 1; }
+
+.hint { font-size: 11.5px; color: var(--faint); line-height: 1.45; padding: 0 4px; }
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 20, .5);
+  z-index: 25;
+  border: 0;
+}
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 30px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-titles { min-width: 0; }
+.topbar h1 { font-size: 21px; letter-spacing: -.4px; font-weight: 650; }
+.topbar p { font-size: 13px; color: var(--muted); margin-top: 1px; }
+
+.topbar-actions { margin-left: auto; display: flex; gap: 9px; align-items: center; }
+
+.content { padding: 26px 30px 60px; }
+
+.view { animation: fadeUp .22s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, transform .06s ease;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text-soft); }
+.btn-secondary:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { filter: brightness(.94); }
+
+.btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.btn-danger-soft:hover { border-color: currentColor; }
+
+.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.icon-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+.icon-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+.mobile-only { display: none; }
+
+/* ---------- Cards / grid ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-pad { padding: 20px 22px; }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-head h2 { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+.card-head .sub { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.card-head .spacer { margin-left: auto; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi {
+  position: relative;
+  padding: 17px 18px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.kpi::after {
+  content: "";
+  position: absolute;
+  inset: auto -20px -34px auto;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  opacity: .55;
+}
+
+.kpi-label { font-size: 12.5px; font-weight: 550; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.kpi-value { font-size: 26px; font-weight: 680; letter-spacing: -.7px; margin-top: 7px; position: relative; z-index: 1; }
+.kpi-value small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.kpi-foot { margin-top: 6px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+.delta { font-weight: 650; }
+.delta.up { color: var(--danger); }
+.delta.down { color: var(--ok); }
+.delta.flat { color: var(--muted); }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.grid-2-even { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Bars ---------- */
+
+.bars { display: flex; flex-direction: column; gap: 13px; padding: 18px 22px 20px; }
+
+.bar-row { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 96px; align-items: center; gap: 12px; }
+
+.bar-label { font-size: 12.8px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+
+.bar-track { height: 9px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  min-width: 3px;
+  transition: width .4s cubic-bezier(.2, .7, .3, 1);
+}
+
+.bar-val { font-size: 12.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.bar-val span { font-weight: 500; color: var(--faint); font-size: 11.5px; }
+
+/* ---------- Table ---------- */
+
+.table-wrap { overflow-x: auto; }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.2px;
+}
+
+table.data th {
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+  font-weight: 650;
+  padding: 11px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+table.data td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+table.data tbody tr:last-child td { border-bottom: 0; }
+table.data tbody tr:hover { background: var(--surface-2); }
+
+table.data.table-wide { min-width: 880px; }
+
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 12px; }
+.strong { font-weight: 600; }
+.nowrap { white-space: nowrap; }
+
+.cell-sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+.row-actions { display: flex; gap: 5px; justify-content: flex-end; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2.5px 9px;
+  border-radius: 99px;
+  font-size: 11.8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge .dot { width: 6px; height: 6px; }
+
+.badge-neutral { background: var(--surface-3); color: var(--text-soft); }
+.badge-accent { background: var(--accent-soft); color: var(--accent-ink); }
+.badge-ok { background: var(--ok-soft); color: var(--ok); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+/* ---------- Toolbar / filters ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.field-inline { display: flex; flex-direction: column; gap: 4px; }
+.field-inline label { font-size: 10.8px; font-weight: 650; text-transform: uppercase; letter-spacing: .45px; color: var(--muted); }
+
+select, input[type="text"], input[type="date"], input[type="number"], input[type="search"], textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13.5px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+select:focus, input:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+select { cursor: pointer; appearance: none; padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.search-wrap { position: relative; flex: 1 1 210px; min-width: 180px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.search-wrap input { padding-left: 33px; }
+
+.toolbar .field-inline { flex: 0 0 auto; min-width: 120px; }
+.toolbar .grow { flex: 1 1 200px; }
+
+.filter-meta { margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.filter-meta strong { color: var(--text); font-weight: 650; }
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 48px 24px;
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.empty h3 { font-size: 15.5px; font-weight: 650; }
+.empty p { font-size: 13px; color: var(--muted); max-width: 380px; }
+.empty .btn { margin-top: 10px; }
+
+/* ---------- Vehicles ---------- */
+
+.vehicle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.vehicle-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.vehicle-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+
+.vehicle-top { display: flex; align-items: flex-start; gap: 13px; padding: 18px 18px 14px; }
+
+.vehicle-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  border-radius: 13px;
+  background: var(--surface-3);
+}
+
+.vehicle-title { min-width: 0; flex: 1; }
+.vehicle-title h3 { font-size: 15.5px; font-weight: 650; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vehicle-title p { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+
+.plate {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 7px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  color: var(--text-soft);
+}
+
+.vehicle-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.vs-item { background: var(--surface); padding: 11px 14px; }
+.vs-item span { display: block; font-size: 10.6px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 650; }
+.vs-item strong { display: block; font-size: 14px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.vehicle-actions { display: flex; gap: 7px; padding: 12px 14px; }
+.vehicle-actions .btn { flex: 1; }
+
+/* ---------- Timeline / upcoming ---------- */
+
+.due-list { display: flex; flex-direction: column; }
+
+.due-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.due-item:last-child { border-bottom: 0; }
+
+.due-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: var(--surface-3);
+}
+
+.due-body { min-width: 0; flex: 1; }
+.due-body strong { display: block; font-size: 13.4px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due-body span { display: block; font-size: 11.8px; color: var(--muted); margin-top: 1px; }
+
+.due-when { font-size: 12px; font-weight: 650; white-space: nowrap; text-align: right; }
+.due-when small { display: block; font-size: 10.8px; font-weight: 500; color: var(--muted); }
+
+/* ---------- Stats ---------- */
+
+.month-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 190px;
+  padding: 18px 22px 12px;
+}
+
+.mcol { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 7px; height: 100%; min-width: 0; }
+
+.mcol .mbar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+.mcol .mbar {
+  width: 100%;
+  max-width: 42px;
+  margin: 0 auto;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff));
+  min-height: 2px;
+  transition: height .45s cubic-bezier(.2, .7, .3, 1);
+  position: relative;
+}
+[data-theme="dark"] .mcol .mbar { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #000)); }
+.mcol .mlabel { font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+.mcol .mvalue { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.year-switch { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Data / settings ---------- */
+
+.panel-list { display: flex; flex-direction: column; }
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-row:last-child { border-bottom: 0; }
+.panel-row .pr-body { flex: 1; min-width: 0; }
+.panel-row h3 { font-size: 14px; font-weight: 620; }
+.panel-row p { font-size: 12.5px; color: var(--muted); margin-top: 2px; max-width: 560px; }
+.panel-row .pr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.storage-bar { height: 7px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: 9px; max-width: 380px; }
+.storage-bar div { height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* ---------- Modal ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 14, 22, .55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 18px 40px;
+  overflow-y: auto;
+  animation: overlayIn .16s ease;
+}
+
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  width: 100%;
+  max-width: 780px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .45);
+  animation: modalIn .2s cubic-bezier(.2, .8, .3, 1);
+}
+
+.modal.narrow { max-width: 460px; }
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.modal-head h2 { font-size: 18px; font-weight: 680; letter-spacing: -.3px; }
+.modal-head p { font-size: 12.8px; color: var(--muted); margin-top: 2px; }
+.modal-head .icon-btn { margin-left: auto; flex: 0 0 auto; }
+
+.modal-body { padding: 20px 24px 4px; }
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.modal-foot .spacer { margin-left: auto; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form-grid .span-2 { grid-column: span 2; }
+
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > label { font-size: 12.2px; font-weight: 620; color: var(--text-soft); }
+.field > label .req { color: var(--danger); }
+.field .help { font-size: 11.3px; color: var(--faint); }
+.field.has-error input, .field.has-error select { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent); }
+.field .err { font-size: 11.4px; color: var(--danger); display: none; }
+.field.has-error .err { display: block; }
+
+.field input:disabled, .field select:disabled { background: var(--surface-3); color: var(--muted); cursor: not-allowed; }
+
+.section-label {
+  grid-column: span 2;
+  font-size: 10.9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  margin-top: 2px;
+}
+.form-grid > .section-label:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+
+.total-box {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.total-box span { font-size: 12.5px; color: var(--accent-ink); font-weight: 600; }
+.total-box strong { font-size: 19px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+
+/* ---------- Componenti multipli ---------- */
+
+.items-block { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+.items-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.items-head h3 { font-size: 14.5px; font-weight: 650; letter-spacing: -.2px; }
+.items-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.items-head .btn { margin-left: auto; flex: 0 0 auto; }
+
+.item-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.item-card.has-error { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 12%, transparent); }
+
+.item-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.item-index {
+  width: 24px; height: 24px; flex: 0 0 auto;
+  border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: 12px; font-weight: 700;
+}
+.item-cat-field { flex: 1; min-width: 0; }
+.item-cat-field select { font-weight: 600; }
+.item-cat-field .err { display: none; font-size: 11.4px; color: var(--danger); margin-top: 4px; }
+.item-card.has-error .item-cat-field .err { display: block; }
+.item-card .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+.item-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; }
+.item-grid .field > label { font-size: 11px; font-weight: 600; color: var(--muted); }
+.item-grid .field:nth-child(1) { grid-column: span 3; }
+.item-grid .field:nth-child(2) { grid-column: span 3; }
+.item-grid .field:nth-child(3) { grid-column: span 2; }
+.item-grid .field:nth-child(4) { grid-column: span 2; }
+.item-grid .field:nth-child(5) { grid-column: span 2; }
+
+.item-reminder { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+.item-reminder summary { font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
+.item-reminder summary:hover { color: var(--accent); }
+.item-reminder .item-grid { margin-top: 10px; }
+.item-reminder .field:nth-child(1), .item-reminder .field:nth-child(2) { grid-column: span 3; }
+
+.items-hint { font-size: 11.8px; color: var(--faint); margin-top: 2px; }
+.items-hint strong { color: var(--text-soft); }
+
+.comp-list { display: flex; flex-direction: column; gap: 5px; }
+.comp-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.comp-meta { font-size: 11.5px; color: var(--muted); }
+.comp-more { font-size: 11.5px; color: var(--faint); }
+
+/* ---------- Sincronizzazione ---------- */
+
+.sync-intro { font-size: 13px; color: var(--text-soft); max-width: 620px; }
+.sync-steps { margin: 10px 0 14px; padding-left: 20px; font-size: 12.6px; color: var(--muted); line-height: 1.7; }
+.sync-steps strong { color: var(--text); }
+.sync-steps code { font-size: 11.6px; background: var(--surface-3); padding: 1px 5px; border-radius: 5px; }
+
+.sync-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sync-form input[type="password"] {
+  flex: 1 1 260px; min-width: 0;
+  height: 36px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); color: var(--text);
+  font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.sync-form input[type="password"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.sync-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.6px; color: var(--muted); margin-bottom: 12px; }
+.sync-error { font-size: 12.4px; color: var(--danger); margin-bottom: 10px; }
+.sync-note { font-size: 11.8px; color: var(--faint); margin-top: 10px; line-height: 1.6; }
+.sync-note code { font-size: 11.4px; background: var(--surface-3); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+.sync-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 12.6px; color: var(--muted); cursor: pointer; user-select: none; }
+.sync-toggle input { accent-color: var(--accent); }
+
+.confirm-text { font-size: 13.5px; color: var(--text-soft); }
+.confirm-text strong { color: var(--text); }
+
+/* ---------- Toast ---------- */
+
+.toast-root {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  background: #171c25;
+  color: #f3f6fc;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .5);
+  animation: toastIn .22s ease;
+}
+
+[data-theme="dark"] .toast { background: #2b3444; border: 1px solid var(--border-strong); }
+.toast.out { animation: toastOut .2s ease forwards; }
+.toast .t-ok { color: #3ddc97; }
+
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1180px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    transform: translateX(-104%);
+    transition: transform .22s cubic-bezier(.2, .7, .3, 1);
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar.open { transform: none; }
+
+  .mobile-only { display: inline-flex; }
+
+  .topbar { padding: 14px 18px; }
+  .content { padding: 20px 18px 60px; }
+
+  .grid-2, .grid-2-even { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .topbar h1 { font-size: 18px; }
+  .topbar p { display: none; }
+  .topbar-actions .btn { padding: 8px 11px; font-size: 12.5px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .span-2, .section-label, .total-box { grid-column: span 1; }
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal { border-radius: 18px 18px 0 0; max-height: 94vh; overflow-y: auto; }
+  .bar-row { grid-template-columns: minmax(80px, 110px) minmax(0, 1fr) 82px; }
+  .month-chart { gap: 4px; padding: 14px 12px 10px; height: 160px; }
+  .mcol .mvalue { display: none; }
+  .filter-meta { margin-left: 0; }
+  .items-head { flex-direction: column; }
+  .items-head .btn { margin-left: 0; }
+  .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .item-grid .field:nth-child(n) { grid-column: span 2; }
+  .item-grid .field:nth-child(3), .item-grid .field:nth-child(4) { grid-column: span 1; }
+  .item-reminder .field:nth-child(1), .item-reminder .field:nth-child(2) { grid-column: span 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 20.5h18M9.2 20.5l1.5-5.2A2 2 0 0 1 12.6 13.7h6.8a2 2 0 0 1 1.9 1.4l1.5 5.4M10.2 23.6h2.1m9.5 0h2.1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <div class="brand-text">
+          <strong>Registro Mezzi</strong>
+          <span>Componenti &amp; manutenzione</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav" aria-label="Navigazione principale">
+        <button class="nav-btn is-active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a3 3 0 0 1-4.2 0l-2.8-2.8a3 3 0 0 1 0-4.2z"/><path d="M6 6l2-2 3 3-2 2z"/></svg>
+          <span>Interventi</span>
+          <span class="nav-count" id="navCountRecords">0</span>
+        </button>
+        <button class="nav-btn" data-view="vehicles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5h16M5.8 16.5l1.4-5.3A2 2 0 0 1 9.1 9.8h5.8a2 2 0 0 1 1.9 1.4l1.4 5.3"/><path d="M6.5 16.5v2m11-2v2"/></svg>
+          <span>Mezzi</span>
+          <span class="nav-count" id="navCountVehicles">0</span>
+        </button>
+        <button class="nav-btn" data-view="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Statistiche</span>
+        </button>
+        <button class="nav-btn" data-view="data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+          <span>Dati &amp; Backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="ghost-btn" data-action="toggle-theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span data-theme-label>Tema scuro</span>
+        </button>
+        <p class="hint">I dati restano su questo dispositivo. Attiva la sincronizzazione in Dati &amp; Backup per ritrovarli su telefono e computer.</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" data-action="toggle-sidebar" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-only" data-action="toggle-sidebar" aria-label="Apri menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-titles">
+          <h1 id="viewTitle">Dashboard</h1>
+          <p id="viewSubtitle">Panoramica annuale dei tuoi mezzi</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" data-action="new-record">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Nuovo intervento
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view" id="view-dashboard" aria-labelledby="viewTitle"></section>
+        <section class="view" id="view-records" hidden></section>
+        <section class="view" id="view-vehicles" hidden></section>
+        <section class="view" id="view-stats" hidden></section>
+        <section class="view" id="view-data" hidden></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+'use strict';
+
+/* ============================================================
+   Registro Mezzi — applicazione
+   Dati salvati in localStorage (solo su questo dispositivo)
+   ============================================================ */
+
+const STORAGE_KEY = 'registroMezzi.v1';
+const SYNC_KEY = 'registroMezzi.sync.v1';
+const GIST_FILE = 'registro-mezzi.json';
+const GIST_DESC = 'Registro Mezzi — archivio sincronizzato';
+
+const VEHICLE_TYPES = [
+  { id: 'auto', label: 'Auto', icon: '🚗' },
+  { id: 'moto', label: 'Moto', icon: '🏍️' },
+  { id: 'scooter', label: 'Scooter', icon: '🛵' },
+  { id: 'furgone', label: 'Furgone', icon: '🚐' },
+  { id: 'camion', label: 'Camion', icon: '🚚' },
+  { id: 'bici', label: 'Bici / e-bike', icon: '🚲' },
+  { id: 'barca', label: 'Barca', icon: '🚤' },
+  { id: 'altro', label: 'Altro', icon: '⚙️' },
+];
+
+const CATEGORIES = [
+  { id: 'olio-motore', label: 'Olio motore', unit: 'L', color: '#f59e0b' },
+  { id: 'filtro-olio', label: 'Filtro olio', unit: 'pz', color: '#f97316' },
+  { id: 'filtro-aria', label: 'Filtro aria', unit: 'pz', color: '#84cc16' },
+  { id: 'filtro-abitacolo', label: 'Filtro abitacolo', unit: 'pz', color: '#22c55e' },
+  { id: 'filtro-gasolio', label: 'Filtro gasolio', unit: 'pz', color: '#14b8a6' },
+  { id: 'candele', label: 'Candele', unit: 'pz', color: '#06b6d4' },
+  { id: 'pastiglie-freni', label: 'Pastiglie freni', unit: 'pz', color: '#3b82f6' },
+  { id: 'dischi-freni', label: 'Dischi freni', unit: 'pz', color: '#6366f1' },
+  { id: 'liquido-freni', label: 'Liquido freni', unit: 'L', color: '#8b5cf6' },
+  { id: 'pneumatici', label: 'Pneumatici', unit: 'pz', color: '#a855f7' },
+  { id: 'batteria', label: 'Batteria', unit: 'pz', color: '#ec4899' },
+  { id: 'cinghia-distribuzione', label: 'Cinghia distribuzione', unit: 'pz', color: '#ef4444' },
+  { id: 'catena-trasmissione', label: 'Catena / trasmissione', unit: 'pz', color: '#f43f5e' },
+  { id: 'ammortizzatori', label: 'Ammortizzatori', unit: 'pz', color: '#d946ef' },
+  { id: 'lampadine', label: 'Lampadine', unit: 'pz', color: '#eab308' },
+  { id: 'tergicristalli', label: 'Tergicristalli', unit: 'pz', color: '#64748b' },
+  { id: 'raffreddamento', label: 'Liquido raffreddamento', unit: 'L', color: '#0ea5e9' },
+  { id: 'altro', label: 'Altro', unit: 'pz', color: '#94a3b8' },
+];
+
+const RECORD_TYPES = ['Sostituzione', 'Manutenzione', 'Riparazione', 'Ispezione'];
+
+const TYPE_BADGE = {
+  Sostituzione: 'badge-accent',
+  Manutenzione: 'badge-ok',
+  Riparazione: 'badge-warn',
+  Ispezione: 'badge-neutral',
+};
+
+const ICON_EDIT = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+const ICON_PLUS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+
+/* ---------- Utility ---------- */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numFmt = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+
+function fmtMoney(n) { return moneyFmt.format(Number(n) || 0); }
+function fmtNum(n) { return numFmt.format(Number(n) || 0); }
+function fmtKm(n) {
+  if (n === null || n === undefined || n === '') return '—';
+  return fmtNum(n) + ' km';
+}
+function fmtDate(iso) {
+  if (!iso || typeof iso !== 'string') return '—';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return esc(iso);
+  return parts[2] + '/' + parts[1] + '/' + parts[0];
+}
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dateDaysAgo(days) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - days);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parseNum(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = Number(String(value).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function sum(arr, fn) { return arr.reduce((acc, item) => acc + (Number(fn(item)) || 0), 0); }
+function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+function pluralize(n, one, many) { return n === 1 ? one : many; }
+
+function getVehicle(id) { return state.vehicles.find((v) => v.id === id) || null; }
+function getCategory(id) { return CATEGORIES.find((c) => c.id === id) || { id: 'altro', label: 'Altro', unit: 'pz', color: '#94a3b8' }; }
+function getVehicleType(id) { return VEHICLE_TYPES.find((t) => t.id === id) || VEHICLE_TYPES[VEHICLE_TYPES.length - 1]; }
+
+/* Un intervento contiene uno o più componenti (items). */
+function blankItem() {
+  return {
+    id: uid('itm'), category: '', brand: '', partNumber: '',
+    qty: 1, unit: 'pz', unitPrice: 0, nextKm: null, nextDate: '',
+  };
+}
+function itemMaterial(it) { return round2((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)); }
+function materialTotal(r) { return round2(sum(r.items || [], itemMaterial)); }
+function recordTotal(r) { return round2(materialTotal(r) + (Number(r.labor) || 0)); }
+/* Quota di manodopera per componente, con arrotondamento esatto sul totale. */
+function allocatedLaborShares(r) {
+  const items = r.items || [];
+  const totalMat = materialTotal(r);
+  const labor = Number(r.labor) || 0;
+  let assigned = 0;
+  return items.map((it, idx) => {
+    if (idx === items.length - 1) return round2(labor - assigned);
+    const share = totalMat > 0
+      ? round2(labor * (itemMaterial(it) / totalMat))
+      : round2(labor / items.length);
+    assigned = round2(assigned + share);
+    return share;
+  });
+}
+
+/* Totale (materiale + quota manodopera) di un singolo componente. */
+function itemAllocatedTotal(r, it) {
+  const idx = (r.items || []).indexOf(it);
+  const shares = allocatedLaborShares(r);
+  return round2(itemMaterial(it) + (shares[idx] || 0));
+}
+function recordComponentsLabel(r) {
+  return (r.items || []).map((it) => getCategory(it.category).label).join(', ');
+}
+function sortedRecords(arr) {
+  return arr.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+
+/* ---------- Stato ---------- */
+
+function defaultState() {
+  return {
+    version: 1,
+    vehicles: [],
+    records: [],
+    deleted: { vehicles: [], records: [] },
+    settings: { theme: 'light' },
+    meta: { updatedAt: new Date().toISOString() },
+  };
+}
+
+function normalizeItem(raw) {
+  const it = raw && typeof raw === 'object' ? raw : {};
+  return {
+    id: it.id ? String(it.id) : uid('itm'),
+    category: CATEGORIES.some((c) => c.id === it.category) ? it.category : 'altro',
+    brand: String(it.brand || ''),
+    partNumber: String(it.partNumber || ''),
+    qty: parseNum(it.qty) == null ? 1 : parseNum(it.qty),
+    unit: String(it.unit || 'pz'),
+    unitPrice: parseNum(it.unitPrice) || 0,
+    nextKm: parseNum(it.nextKm),
+    nextDate: it.nextDate ? String(it.nextDate).slice(0, 10) : '',
+  };
+}
+
+function normalizeState(raw) {
+  const out = defaultState();
+  if (!raw || typeof raw !== 'object') return out;
+  if (Array.isArray(raw.vehicles)) {
+    out.vehicles = raw.vehicles.filter((v) => v && v.id).map((v) => ({
+      id: String(v.id),
+      name: String(v.name || 'Mezzo'),
+      type: VEHICLE_TYPES.some((t) => t.id === v.type) ? v.type : 'auto',
+      plate: String(v.plate || ''),
+      brand: String(v.brand || ''),
+      model: String(v.model || ''),
+      year: v.year == null ? '' : String(v.year),
+      km: parseNum(v.km),
+      notes: String(v.notes || ''),
+      createdAt: v.createdAt || new Date().toISOString(),
+      updatedAt: v.updatedAt || v.createdAt || new Date().toISOString(),
+    }));
+  }
+  if (Array.isArray(raw.records)) {
+    out.records = raw.records.filter((r) => r && r.id && r.vehicleId).map((r) => {
+      // Compatibilità con il vecchio formato (un solo componente per intervento).
+      const items = Array.isArray(r.items) && r.items.length
+        ? r.items.map(normalizeItem)
+        : [normalizeItem({
+            category: r.category,
+            brand: r.brand,
+            partNumber: r.partNumber,
+            qty: r.qty,
+            unit: r.unit,
+            unitPrice: r.unitPrice,
+            nextKm: r.nextKm,
+            nextDate: r.nextDate,
+          })];
+      const labor = parseNum(r.labor) || 0;
+      return {
+        id: String(r.id),
+        vehicleId: String(r.vehicleId),
+        type: RECORD_TYPES.includes(r.type) ? r.type : 'Sostituzione',
+        date: String(r.date || '').slice(0, 10),
+        km: parseNum(r.km),
+        workshop: String(r.workshop || ''),
+        notes: String(r.notes || ''),
+        labor,
+        items,
+        total: round2(sum(items, itemMaterial) + labor),
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || r.createdAt || new Date().toISOString(),
+      };
+    });
+  }
+  if (raw.settings && typeof raw.settings === 'object') {
+    out.settings.theme = raw.settings.theme === 'dark' ? 'dark' : 'light';
+  }
+  if (raw.deleted && typeof raw.deleted === 'object') {
+    ['vehicles', 'records'].forEach((key) => {
+      const list = Array.isArray(raw.deleted[key]) ? raw.deleted[key] : [];
+      out.deleted[key] = list
+        .filter((d) => d && d.id)
+        .map((d) => ({ id: String(d.id), at: String(d.at || new Date().toISOString()) }));
+    });
+  }
+  if (raw.meta && raw.meta.updatedAt) {
+    out.meta.updatedAt = String(raw.meta.updatedAt);
+  } else {
+    const times = out.vehicles.map((v) => v.updatedAt)
+      .concat(out.records.map((r) => r.updatedAt))
+      .filter(Boolean)
+      .sort();
+    out.meta.updatedAt = times.length ? times[times.length - 1] : new Date().toISOString();
+  }
+  return out;
+}
+
+const WINDOW_NAME_PREFIX = 'registroMezzi:';
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (err) { /* storage non disponibile */ }
+
+  // Riserva: alcune anteprime azzerano localStorage a ogni caricamento.
+  // window.name sopravvive al reload nella stessa scheda e fa da copia di sicurezza.
+  if (!raw) {
+    try {
+      if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+        raw = window.name.slice(WINDOW_NAME_PREFIX.length);
+      }
+    } catch (err) { /* ignora */ }
+  }
+
+  if (!raw) return defaultState();
+  try {
+    return normalizeState(JSON.parse(raw));
+  } catch (err) {
+    console.warn('Impossibile leggere i dati salvati:', err);
+    return defaultState();
+  }
+}
+
+/* ---------- Configurazione sincronizzazione (per dispositivo) ---------- */
+
+const SYNC_DEFAULTS = { token: '', gistId: '', auto: true, lastSyncAt: '', lastStatus: 'off', lastError: '' };
+
+function loadSyncCfg() {
+  try {
+    const raw = localStorage.getItem(SYNC_KEY);
+    if (raw) return Object.assign({}, SYNC_DEFAULTS, JSON.parse(raw));
+  } catch (err) { /* storage non disponibile */ }
+  return Object.assign({}, SYNC_DEFAULTS);
+}
+
+function saveSyncCfg() {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch (err) { /* ignora */ }
+}
+
+let syncCfg = loadSyncCfg();
+let syncBusy = false;
+let syncTimer = null;
+
+function scheduleSyncPush() {
+  if (!syncCfg.token || !syncCfg.gistId || !syncCfg.auto) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncTimer = null;
+    syncNow({ silent: true });
+  }, 1200);
+}
+
+function saveState(opts) {
+  const options = opts || {};
+  state.meta = state.meta || {};
+  state.meta.updatedAt = new Date().toISOString();
+  const json = JSON.stringify(state);
+  let saved = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, json);
+    saved = true;
+  } catch (err) {
+    console.error(err);
+    toast('Impossibile salvare: memoria del browser piena. Esporta un backup.', true);
+  }
+  if (json.length < 1500000) {
+    try { window.name = WINDOW_NAME_PREFIX + json; } catch (err) { /* ignora */ }
+  }
+  if (!options.noSync) scheduleSyncPush();
+  return saved;
+}
+
+let state = loadState();
+
+const ui = {
+  view: 'dashboard',
+  filters: { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' },
+  sort: 'date-desc',
+  statsYear: new Date().getFullYear(),
+};
+
+/* ---------- Motore di sincronizzazione ---------- */
+
+function tsValue(value) {
+  const t = Date.parse(value || '');
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function newerEntity(a, b) {
+  const ta = tsValue(a.updatedAt || a.createdAt);
+  const tb = tsValue(b.updatedAt || b.createdAt);
+  if (ta !== tb) return ta > tb ? a : b;
+  return a;
+}
+
+function mergeTombstones(a, b) {
+  const map = new Map();
+  (a || []).concat(b || []).forEach((entry) => {
+    if (!entry || !entry.id) return;
+    const current = map.get(entry.id);
+    if (!current || tsValue(entry.at) > tsValue(current.at)) {
+      map.set(entry.id, { id: String(entry.id), at: String(entry.at || new Date().toISOString()) });
+    }
+  });
+  return Array.from(map.values());
+}
+
+/* Unisce due archivi: per ogni elemento vince la versione modificata più di recente. */
+function mergeStates(localRaw, remoteRaw) {
+  const local = normalizeState(localRaw);
+  const remote = normalizeState(remoteRaw);
+
+  const deleted = {
+    vehicles: mergeTombstones(local.deleted.vehicles, remote.deleted.vehicles),
+    records: mergeTombstones(local.deleted.records, remote.deleted.records),
+  };
+  const vTomb = new Map(deleted.vehicles.map((d) => [d.id, tsValue(d.at)]));
+  const rTomb = new Map(deleted.records.map((d) => [d.id, tsValue(d.at)]));
+
+  const vehicles = new Map();
+  local.vehicles.concat(remote.vehicles).forEach((v) => {
+    const current = vehicles.get(v.id);
+    vehicles.set(v.id, current ? newerEntity(current, v) : v);
+  });
+
+  const records = new Map();
+  local.records.concat(remote.records).forEach((r) => {
+    const current = records.get(r.id);
+    records.set(r.id, current ? newerEntity(current, r) : r);
+  });
+
+  const out = defaultState();
+  out.vehicles = Array.from(vehicles.values()).filter((v) => {
+    const at = vTomb.get(v.id);
+    return at == null || tsValue(v.updatedAt || v.createdAt) > at;
+  });
+  const aliveVehicles = new Set(out.vehicles.map((v) => v.id));
+  out.records = Array.from(records.values()).filter((r) => {
+    const at = rTomb.get(r.id);
+    return aliveVehicles.has(r.vehicleId) && (at == null || tsValue(r.updatedAt || r.createdAt) > at);
+  });
+  out.deleted = {
+    vehicles: deleted.vehicles.filter((d) => !out.vehicles.some((v) => v.id === d.id)),
+    records: deleted.records.filter((d) => !out.records.some((r) => r.id === d.id)),
+  };
+  out.settings.theme = local.settings.theme;
+
+  const times = [tsValue(local.meta.updatedAt), tsValue(remote.meta.updatedAt)]
+    .concat(out.vehicles.map((v) => tsValue(v.updatedAt || v.createdAt)))
+    .concat(out.records.map((r) => tsValue(r.updatedAt || r.createdAt)))
+    .filter((t) => t > 0);
+  out.meta.updatedAt = new Date(times.length ? Math.max.apply(null, times) : Date.now()).toISOString();
+  return out;
+}
+
+async function ghApi(path, options) {
+  const opts = options || {};
+  const res = await fetch('https://api.github.com' + path, {
+    method: opts.method || 'GET',
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Authorization': 'Bearer ' + syncCfg.token,
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (!res.ok) {
+    let message = 'Errore ' + res.status;
+    try {
+      const data = await res.json();
+      if (data && data.message) message = data.message;
+    } catch (err) { /* risposta non JSON */ }
+    if (res.status === 401) message = 'Token non valido o scaduto';
+    if (res.status === 403) message = 'Permessi insufficienti: il token deve poter creare e modificare i Gist';
+    if (res.status === 404) message = 'Archivio non trovato';
+    const error = new Error(message);
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
+}
+
+async function findExistingGist() {
+  const list = await ghApi('/gists?per_page=100');
+  if (!Array.isArray(list)) return null;
+  const match = list.find((g) => g && g.files && g.files[GIST_FILE] && g.description === GIST_DESC);
+  return match ? match.id : null;
+}
+
+async function fetchGistState() {
+  const gist = await ghApi('/gists/' + encodeURIComponent(syncCfg.gistId));
+  const file = gist && gist.files ? gist.files[GIST_FILE] : null;
+  if (!file) throw new Error('L\'archivio non contiene i dati del registro');
+  let content = file.content;
+  if (file.truncated && file.raw_url) {
+    const raw = await fetch(file.raw_url);
+    content = await raw.text();
+  }
+  return normalizeState(JSON.parse(content));
+}
+
+async function pushGistState(snapshot) {
+  await ghApi('/gists/' + encodeURIComponent(syncCfg.gistId), {
+    method: 'PATCH',
+    body: { description: GIST_DESC, files: { [GIST_FILE]: { content: JSON.stringify(snapshot, null, 2) } } },
+  });
+}
+
+async function createGist(snapshot) {
+  const gist = await ghApi('/gists', {
+    method: 'POST',
+    body: {
+      description: GIST_DESC,
+      public: false,
+      files: { [GIST_FILE]: { content: JSON.stringify(snapshot, null, 2) } },
+    },
+  });
+  return gist.id;
+}
+
+function setSyncStatus(status, error) {
+  syncCfg.lastStatus = status;
+  syncCfg.lastError = error || '';
+  saveSyncCfg();
+}
+
+function renderDataIfVisible() {
+  if (ui.view === 'data' && $('#view-data')) renderData();
+}
+
+async function syncNow(options) {
+  const opts = options || {};
+  if (!syncCfg.token) {
+    if (!opts.silent) toast('Inserisci prima il token GitHub', true);
+    return null;
+  }
+  if (syncBusy) return null;
+  syncBusy = true;
+  setSyncStatus('syncing');
+  renderDataIfVisible();
+  try {
+    if (!syncCfg.gistId) {
+      const existing = await findExistingGist();
+      syncCfg.gistId = existing || await createGist(normalizeState(state));
+      saveSyncCfg();
+    }
+
+    const remote = await fetchGistState();
+    const localN = normalizeState(state);
+    const merged = mergeStates(localN, remote);
+    const localJson = JSON.stringify(localN);
+    const remoteJson = JSON.stringify(remote);
+    const mergedJson = JSON.stringify(merged);
+
+    let pulled = false;
+    if (mergedJson !== localJson) {
+      state = merged;
+      saveState({ noSync: true });
+      applyTheme();
+      pulled = true;
+    }
+    const toPush = normalizeState(state);
+    if (JSON.stringify(toPush) !== remoteJson) {
+      await pushGistState(toPush);
+    }
+
+    syncCfg.lastSyncAt = new Date().toISOString();
+    setSyncStatus('ok');
+    if (pulled) renderCurrent();
+    if (!opts.silent) toast(pulled ? 'Dati aggiornati dagli altri dispositivi' : 'Sincronizzazione completata');
+    return { pulled: pulled };
+  } catch (err) {
+    const message = err && err.message ? err.message : 'Errore sconosciuto';
+    setSyncStatus('error', message);
+    if (!opts.silent) toast('Sincronizzazione non riuscita: ' + message, true);
+    return null;
+  } finally {
+    syncBusy = false;
+    renderDataIfVisible();
+  }
+}
+
+/* Sostituisce l'intero archivio (import, dati demo, cancellazione) con tombstone,
+   così la sostituzione si propaga correttamente anche agli altri dispositivi. */
+function replaceState(raw, options) {
+  const opts = options || {};
+  const now = new Date().toISOString();
+  const next = normalizeState(raw);
+  const oldVehicles = state.vehicles.map((v) => ({ id: v.id, at: now }));
+  const oldRecords = state.records.map((r) => ({ id: r.id, at: now }));
+  const keepVehicles = new Set(next.vehicles.map((v) => v.id));
+  const keepRecords = new Set(next.records.map((r) => r.id));
+  next.deleted = {
+    vehicles: mergeTombstones(state.deleted ? state.deleted.vehicles : [], oldVehicles).filter((d) => !keepVehicles.has(d.id)),
+    records: mergeTombstones(state.deleted ? state.deleted.records : [], oldRecords).filter((d) => !keepRecords.has(d.id)),
+  };
+  if (opts.keepTheme) next.settings.theme = state.settings.theme;
+  state = next;
+  saveState();
+  return state;
+}
+
+/* ---------- Tema ---------- */
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.settings.theme;
+  const label = $('[data-theme-label]');
+  if (label) label.textContent = state.settings.theme === 'dark' ? 'Tema chiaro' : 'Tema scuro';
+}
+
+function toggleTheme() {
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+}
+
+/* ---------- Navigazione ---------- */
+
+const VIEW_META = {
+  dashboard: { title: 'Dashboard', subtitle: 'Panoramica annuale dei tuoi mezzi' },
+  records: { title: 'Interventi', subtitle: 'Registro di sostituzioni, manutenzioni e riparazioni' },
+  vehicles: { title: 'Mezzi', subtitle: 'I tuoi veicoli e il loro stato' },
+  stats: { title: 'Statistiche', subtitle: 'Analisi delle spese per anno solare' },
+  data: { title: 'Dati & Backup', subtitle: 'Esporta, importa e gestisci il tuo archivio' },
+};
+
+function setView(view) {
+  ui.view = view;
+  $$('.nav-btn').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.view === view));
+  $$('.view').forEach((section) => { section.hidden = section.id !== 'view-' + view; });
+  const meta = VIEW_META[view] || VIEW_META.dashboard;
+  $('#viewTitle').textContent = meta.title;
+  $('#viewSubtitle').textContent = meta.subtitle;
+  closeSidebar();
+  renderCurrent();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCurrent() {
+  updateNavCounts();
+  switch (ui.view) {
+    case 'records': renderRecordsView(); break;
+    case 'vehicles': renderVehicles(); break;
+    case 'stats': renderStats(); break;
+    case 'data': renderData(); break;
+    default: renderDashboard();
+  }
+}
+
+function updateNavCounts() {
+  const rc = $('#navCountRecords');
+  const vc = $('#navCountVehicles');
+  if (rc) rc.textContent = state.records.length;
+  if (vc) vc.textContent = state.vehicles.length;
+}
+
+function openSidebar() {
+  $('#sidebar').classList.add('open');
+  const bd = $('.sidebar-backdrop');
+  if (bd) bd.hidden = false;
+}
+function closeSidebar() {
+  $('#sidebar').classList.remove('open');
+  const bd = $('.sidebar-backdrop');
+  if (bd) bd.hidden = true;
+}
+
+/* ---------- Componenti UI ---------- */
+
+function barsHTML(rows, opts = {}) {
+  const max = opts.max || Math.max(1, ...rows.map((r) => Number(r.value) || 0));
+  return '<div class="bars">' + rows.map((r) => {
+    const pct = clamp(((Number(r.value) || 0) / max) * 100, 2, 100);
+    return '<div class="bar-row">' +
+      '<div class="bar-label" title="' + esc(r.label) + '">' +
+      (r.color ? '<span class="dot" style="background:' + r.color + '"></span>' : '') +
+      '<span>' + esc(r.label) + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (r.color || 'var(--accent)') + '"></div></div>' +
+      '<div class="bar-val">' + (opts.format ? opts.format(r.value) : fmtMoney(r.value)) +
+      (r.sub ? ' <span>' + esc(r.sub) + '</span>' : '') + '</div>' +
+      '</div>';
+  }).join('') + '</div>';
+}
+
+function emptyHTML(icon, title, text, actions) {
+  return '<div class="empty">' +
+    '<div class="empty-icon">' + icon + '</div>' +
+    '<h3>' + esc(title) + '</h3>' +
+    '<p>' + esc(text) + '</p>' +
+    (actions || '') +
+    '</div>';
+}
+
+function typeBadge(type) {
+  return '<span class="badge ' + (TYPE_BADGE[type] || 'badge-neutral') + '">' + esc(type) + '</span>';
+}
+
+function categoryBadge(catId) {
+  const c = getCategory(catId);
+  return '<span class="badge badge-neutral"><span class="dot" style="background:' + c.color + '"></span>' + esc(c.label) + '</span>';
+}
+
+function componentLinesHTML(r, max) {
+  const items = r.items || [];
+  if (!items.length) return '<span class="badge badge-danger">Nessun componente</span>';
+  const limit = max || items.length;
+  const shown = items.slice(0, limit);
+  const extra = items.length - shown.length;
+  const title = items.map((it) => getCategory(it.category).label + (it.brand ? ' · ' + it.brand : '')).join('\n');
+  return '<div class="comp-list" title="' + esc(title) + '">' + shown.map((it) => {
+    const c = getCategory(it.category);
+    const meta = [it.brand, it.partNumber].filter(Boolean).join(' · ');
+    const qty = (it.qty != null ? fmtNum(it.qty) : '1') + ' ' + (it.unit || 'pz');
+    return '<div class="comp-line">' +
+      '<span class="badge badge-neutral"><span class="dot" style="background:' + c.color + '"></span>' + esc(c.label) + '</span>' +
+      '<span class="comp-meta">' + esc([meta, qty].filter(Boolean).join(' · ')) + '</span>' +
+      '</div>';
+  }).join('') + (extra > 0 ? '<div class="comp-more">+' + extra + ' altri componenti</div>' : '') + '</div>';
+}
+
+/* ---------- Dashboard ---------- */
+
+function renderDashboard() {
+  const year = new Date().getFullYear();
+  const recs = state.records.filter((r) => String(r.date).slice(0, 4) === String(year));
+  const prevRecs = state.records.filter((r) => String(r.date).slice(0, 4) === String(year - 1));
+  const total = sum(recs, recordTotal);
+  const prevTotal = sum(prevRecs, recordTotal);
+  const due = getDueItems();
+
+  if (!state.vehicles.length && !state.records.length) {
+    $('#view-dashboard').innerHTML = '<div class="card">' + emptyHTML(
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5h16M5.8 16.5l1.4-5.3A2 2 0 0 1 9.1 9.8h5.8a2 2 0 0 1 1.9 1.4l1.4 5.3"/><path d="M6.5 16.5v2m11-2v2"/></svg>',
+      'Inizia dal tuo primo mezzo',
+      'Aggiungi un\'auto, una moto o qualsiasi mezzo: poi potrai registrare ogni componente sostituito durante l\'anno, con data, km, marca, codice e costo.',
+      '<button class="btn btn-primary" data-action="new-vehicle">' + ICON_PLUS + ' Aggiungi un mezzo</button>'
+    ) + '</div>';
+    return;
+  }
+
+  let deltaHTML = '<span class="delta flat">—</span> nessun dato nel ' + (year - 1);
+  if (prevTotal > 0) {
+    const pct = ((total - prevTotal) / prevTotal) * 100;
+    const cls = pct > 0.5 ? 'up' : pct < -0.5 ? 'down' : 'flat';
+    const sign = pct > 0 ? '+' : '';
+    deltaHTML = '<span class="delta ' + cls + '">' + sign + numFmt.format(pct) + '%</span> rispetto al ' + (year - 1);
+  } else if (total > 0) {
+    deltaHTML = 'Primo anno di registrazioni';
+  }
+
+  const totalKm = sum(state.vehicles, (v) => v.km);
+  const vehicleSpend = state.vehicles.map((v) => ({
+    label: v.name,
+    color: '#2f6fed',
+    value: sum(recs.filter((r) => r.vehicleId === v.id), recordTotal),
+    sub: recs.filter((r) => r.vehicleId === v.id).length + ' int.',
+  })).filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+
+  const recent = sortedRecords(state.records).slice(0, 6);
+
+  const kpis = '<div class="kpi-grid">' +
+    kpiCard('Spesa ' + year, fmtMoney(total), deltaHTML) +
+    kpiCard('Interventi ' + year, String(recs.length), 'su ' + state.records.length + ' registrati in totale') +
+    kpiCard('Mezzi', String(state.vehicles.length), totalKm > 0 ? fmtKm(totalKm) + ' complessivi' : 'Nessun km indicato') +
+    kpiCard('Scadenze vicine', String(due.length), due.length ? 'entro 60 giorni / 2.000 km' : 'Nessun promemoria attivo') +
+    '</div>';
+
+  const spendCard = '<div class="card">' +
+    '<div class="card-head"><div><h2>Spesa per mezzo · ' + year + '</h2><div class="sub">Somma degli interventi registrati nell\'anno</div></div></div>' +
+    (vehicleSpend.length
+      ? barsHTML(vehicleSpend)
+      : emptyHTML('📊', 'Nessuna spesa registrata', 'Registra il primo intervento per vedere qui la ripartizione per mezzo.',
+        '<button class="btn btn-secondary" data-action="new-record">' + ICON_PLUS + ' Nuovo intervento</button>')) +
+    '</div>';
+
+  const dueCard = '<div class="card">' +
+    '<div class="card-head"><div><h2>Scadenze in arrivo</h2><div class="sub">In base a data o km impostati</div></div>' +
+    (due.length ? '<span class="badge badge-warn">' + due.length + '</span>' : '') + '</div>' +
+    (due.length ? '<div class="due-list">' + due.slice(0, 6).map(dueItemHTML).join('') + '</div>'
+      : emptyHTML('✅', 'Tutto in ordine', 'Imposta una data o un chilometraggio di "prossima sostituzione" quando registri un intervento per ricevere qui i promemoria.')) +
+    '</div>';
+
+  const recentCard = '<div class="card">' +
+    '<div class="card-head"><div><h2>Ultimi interventi</h2><div class="sub">Le registrazioni più recenti</div></div>' +
+    (state.records.length ? '<button class="btn btn-secondary btn-sm" data-action="view-all-records">Vedi tutti</button>' : '') + '</div>' +
+    (recent.length ? '<div class="table-wrap"><table class="data"><thead><tr>' +
+      '<th>Data</th><th>Mezzo</th><th>Componenti</th><th>Tipo</th><th class="num">Km</th><th class="num">Costo</th>' +
+      '</tr></thead><tbody>' + recent.map((r) => {
+        const v = getVehicle(r.vehicleId);
+        return '<tr data-action="edit-record" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
+          '<td class="nowrap strong">' + fmtDate(r.date) + '</td>' +
+          '<td class="nowrap">' + esc(v ? v.name : 'Mezzo eliminato') + '</td>' +
+          '<td>' + componentLinesHTML(r, 2) + '</td>' +
+          '<td>' + typeBadge(r.type) + '</td>' +
+          '<td class="num">' + (r.km != null ? fmtKm(r.km) : '—') + '</td>' +
+          '<td class="num strong">' + fmtMoney(recordTotal(r)) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>'
+      : emptyHTML('🧾', 'Nessun intervento', 'Non hai ancora registrato nessun componente sostituito.')) +
+    '</div>';
+
+  $('#view-dashboard').innerHTML = kpis +
+    '<div class="grid-2">' + spendCard + dueCard + '</div>' +
+    recentCard;
+}
+
+function kpiCard(label, value, foot) {
+  return '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div>' +
+    '<div class="kpi-value">' + value + '</div>' +
+    '<div class="kpi-foot">' + foot + '</div></div>';
+}
+
+function dueItemHTML(item) {
+  const r = item.record;
+  const c = getCategory(item.component.category);
+  const vt = getVehicleType(item.vehicle.type);
+  const overdue = item.urgency < 0;
+  return '<div class="due-item" data-action="edit-record" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
+    '<div class="due-icon">' + vt.icon + '</div>' +
+    '<div class="due-body"><strong>' + esc(c.label) + ' · ' + esc(item.vehicle.name) + '</strong>' +
+    '<span>' + (item.component.brand ? esc(item.component.brand) + ' · ' : '') + (item.detail ? 'Limite: ' + esc(item.detail) : '') + '</span></div>' +
+    '<div class="due-when" style="color:' + (overdue ? 'var(--danger)' : 'var(--warn)') + '">' + esc(item.label) +
+    '<small>' + (overdue ? 'da fare' : 'in arrivo') + '</small></div></div>';
+}
+
+function getDueItems() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const items = [];
+
+  state.records.forEach((r) => {
+    const v = getVehicle(r.vehicleId);
+    if (!v) return;
+
+    (r.items || []).forEach((component) => {
+      if (!component.nextDate && (component.nextKm == null || component.nextKm === '')) return;
+
+      const candidates = [];
+
+      if (component.nextDate) {
+        const nd = new Date(component.nextDate + 'T00:00:00');
+        if (!Number.isNaN(nd.getTime())) {
+          const days = Math.round((nd - today) / 86400000);
+          if (days <= 60) {
+            candidates.push({
+              urgency: days,
+              label: days < 0 ? 'Scaduto da ' + Math.abs(days) + ' gg' : days === 0 ? 'Oggi' : 'tra ' + days + ' gg',
+              detail: fmtDate(component.nextDate),
+            });
+          }
+        }
+      }
+
+      if (component.nextKm != null && component.nextKm !== '' && v.km != null) {
+        const rem = Number(component.nextKm) - Number(v.km);
+        if (rem <= 2000) {
+          candidates.push({
+            urgency: rem / 50,
+            label: rem <= 0 ? 'Superato di ' + fmtKm(Math.abs(rem)) : 'tra ' + fmtKm(rem),
+            detail: 'a ' + fmtKm(component.nextKm),
+          });
+        }
+      }
+
+      if (!candidates.length) return;
+      candidates.sort((a, b) => a.urgency - b.urgency);
+      items.push({ record: r, component, vehicle: v, ...candidates[0] });
+    });
+  });
+
+  return items.sort((a, b) => a.urgency - b.urgency);
+}
+
+/* ---------- Interventi ---------- */
+
+function availableYears() {
+  const years = new Set(state.records.map((r) => String(r.date).slice(0, 4)).filter(Boolean));
+  years.add(String(new Date().getFullYear()));
+  return Array.from(years).sort((a, b) => b.localeCompare(a));
+}
+
+function renderRecordsView() {
+  const years = availableYears();
+  const vehicleOptions = '<option value="all">Tutti i mezzi</option>' + state.vehicles.map((v) =>
+    '<option value="' + esc(v.id) + '"' + (ui.filters.vehicle === v.id ? ' selected' : '') + '>' + esc(v.name) + (v.plate ? ' · ' + esc(v.plate) : '') + '</option>'
+  ).join('');
+  const yearOptions = '<option value="all">Tutti gli anni</option>' + years.map((y) =>
+    '<option value="' + y + '"' + (ui.filters.year === y ? ' selected' : '') + '>' + y + '</option>'
+  ).join('');
+  const catOptions = '<option value="all">Tutti i componenti</option>' + CATEGORIES.map((c) =>
+    '<option value="' + c.id + '"' + (ui.filters.category === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>'
+  ).join('');
+  const typeOptions = '<option value="all">Tutti i tipi</option>' + RECORD_TYPES.map((t) =>
+    '<option value="' + esc(t) + '"' + (ui.filters.type === t ? ' selected' : '') + '>' + esc(t) + '</option>'
+  ).join('');
+
+  $('#view-records').innerHTML =
+    '<div class="toolbar">' +
+      '<div class="search-wrap">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+        '<input type="search" id="recordSearch" placeholder="Cerca componente, marca, codice, officina, note…" value="' + esc(ui.filters.q) + '">' +
+      '</div>' +
+      '<div class="field-inline"><label for="fYear">Anno</label><select id="fYear" data-filter="year">' + yearOptions + '</select></div>' +
+      '<div class="field-inline"><label for="fVehicle">Mezzo</label><select id="fVehicle" data-filter="vehicle">' + vehicleOptions + '</select></div>' +
+      '<div class="field-inline"><label for="fCategory">Componente</label><select id="fCategory" data-filter="category">' + catOptions + '</select></div>' +
+      '<div class="field-inline"><label for="fType">Tipo</label><select id="fType" data-filter="type">' + typeOptions + '</select></div>' +
+      '<button class="btn btn-secondary btn-sm" data-action="clear-filters">Azzera</button>' +
+    '</div>' +
+    '<div id="recordsListWrap"></div>';
+
+  renderRecordsList();
+}
+
+function filteredRecords() {
+  const f = ui.filters;
+  const q = f.q.trim().toLowerCase();
+  return state.records.filter((r) => {
+    if (f.year !== 'all' && String(r.date).slice(0, 4) !== f.year) return false;
+    if (f.vehicle !== 'all' && r.vehicleId !== f.vehicle) return false;
+    if (f.category !== 'all' && !(r.items || []).some((it) => it.category === f.category)) return false;
+    if (f.type !== 'all' && r.type !== f.type) return false;
+    if (q) {
+      const v = getVehicle(r.vehicleId);
+      const hay = [
+        r.workshop, r.notes, r.type, r.date, r.km, recordTotal(r),
+        v ? v.name : '', v ? v.plate : '', v ? v.brand : '', v ? v.model : '',
+        ...(r.items || []).flatMap((it) => [
+          getCategory(it.category).label, it.brand, it.partNumber, it.qty, it.unit,
+        ]),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function sortRecords(arr) {
+  const copy = arr.slice();
+  const firstCat = (r) => (r.items && r.items[0] ? getCategory(r.items[0].category).label : '');
+  switch (ui.sort) {
+    case 'date-asc': return copy.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    case 'cost-desc': return copy.sort((a, b) => recordTotal(b) - recordTotal(a));
+    case 'km-desc': return copy.sort((a, b) => (Number(b.km) || 0) - (Number(a.km) || 0));
+    case 'category': return copy.sort((a, b) => firstCat(a).localeCompare(firstCat(b)));
+    default: return copy.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }
+}
+
+function renderRecordsList() {
+  const wrap = $('#recordsListWrap');
+  if (!wrap) return;
+
+  const rows = sortRecords(filteredRecords());
+  const total = sum(rows, recordTotal);
+
+  const sortOptions = [
+    ['date-desc', 'Data: più recenti'],
+    ['date-asc', 'Data: più vecchi'],
+    ['cost-desc', 'Costo: più alto'],
+    ['km-desc', 'Km: più alti'],
+    ['category', 'Componente (A-Z)'],
+  ].map(([val, label]) => '<option value="' + val + '"' + (ui.sort === val ? ' selected' : '') + '>' + label + '</option>').join('');
+
+  let body;
+  if (!state.records.length) {
+    body = emptyHTML('🧾', 'Nessun intervento registrato',
+      'Registra il primo intervento: potrai aggiungere più componenti insieme, con data, km, marca, codice, quantità, prezzo e prossima scadenza.',
+      '<button class="btn btn-primary" data-action="new-record">' + ICON_PLUS + ' Nuovo intervento</button>');
+  } else if (!rows.length) {
+    body = emptyHTML('🔍', 'Nessun risultato', 'Nessun intervento corrisponde ai filtri selezionati.',
+      '<button class="btn btn-secondary" data-action="clear-filters">Azzera i filtri</button>');
+  } else {
+    body = '<div class="table-wrap"><table class="data table-wide"><thead><tr>' +
+      '<th>Data</th><th>Mezzo</th><th>Componenti</th><th>Tipo</th><th class="num">Km</th><th class="num">Costo</th><th></th>' +
+      '</tr></thead><tbody>' + rows.map(recordRowHTML).join('') + '</tbody></table></div>';
+  }
+
+  wrap.innerHTML = '<div class="card">' +
+    '<div class="card-head"><div><h2>' + rows.length + ' ' + pluralize(rows.length, 'intervento', 'interventi') + '</h2>' +
+    '<div class="sub">Totale filtrato: <strong>' + fmtMoney(total) + '</strong></div></div>' +
+    '<div class="spacer"></div>' +
+    '<div class="field-inline"><label for="sortRecords">Ordina</label><select id="sortRecords">' + sortOptions + '</select></div>' +
+    '</div>' + body + '</div>';
+}
+
+function recordRowHTML(r) {
+  const v = getVehicle(r.vehicleId);
+  return '<tr>' +
+    '<td class="nowrap strong">' + fmtDate(r.date) + (r.notes ? '<span class="cell-sub" title="' + esc(r.notes) + '">nota</span>' : '') + '</td>' +
+    '<td class="nowrap">' + (v ? '<span class="strong">' + esc(v.name) + '</span>' + (v.plate ? '<span class="cell-sub mono">' + esc(v.plate) + '</span>' : '') : '<span class="badge badge-danger">Mezzo eliminato</span>') + '</td>' +
+    '<td>' + componentLinesHTML(r) + (r.workshop ? '<span class="cell-sub">' + esc(r.workshop) + '</span>' : '') + '</td>' +
+    '<td>' + typeBadge(r.type) + '</td>' +
+    '<td class="num">' + (r.km != null ? fmtKm(r.km) : '—') + '</td>' +
+    '<td class="num strong">' + fmtMoney(recordTotal(r)) + '</td>' +
+    '<td class="row-actions nowrap">' +
+      '<button class="icon-btn" data-action="edit-record" data-id="' + esc(r.id) + '" title="Modifica" aria-label="Modifica intervento">' + ICON_EDIT + '</button>' +
+      '<button class="icon-btn danger" data-action="delete-record" data-id="' + esc(r.id) + '" title="Elimina" aria-label="Elimina intervento">' + ICON_TRASH + '</button>' +
+    '</td></tr>';
+}
+
+/* ---------- Mezzi ---------- */
+
+function renderVehicles() {
+  const year = new Date().getFullYear();
+  const recsYear = state.records.filter((r) => String(r.date).slice(0, 4) === String(year));
+
+  let content;
+  if (!state.vehicles.length) {
+    content = '<div class="card">' + emptyHTML(
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5h16M5.8 16.5l1.4-5.3A2 2 0 0 1 9.1 9.8h5.8a2 2 0 0 1 1.9 1.4l1.4 5.3"/><path d="M6.5 16.5v2m11-2v2"/></svg>',
+      'Nessun mezzo',
+      'Aggiungi il primo mezzo per iniziare a tenere traccia dei componenti sostituiti.',
+      '<button class="btn btn-primary" data-action="new-vehicle">' + ICON_PLUS + ' Aggiungi mezzo</button>'
+    ) + '</div>';
+  } else {
+    content = '<div class="vehicle-grid">' + state.vehicles.map((v) => {
+      const vt = getVehicleType(v.type);
+      const myRecs = recsYear.filter((r) => r.vehicleId === v.id);
+      const spend = sum(myRecs, recordTotal);
+      return '<article class="vehicle-card">' +
+        '<div class="vehicle-top">' +
+          '<div class="vehicle-icon">' + vt.icon + '</div>' +
+          '<div class="vehicle-title"><h3>' + esc(v.name) + '</h3>' +
+          '<p>' + esc([v.brand, v.model].filter(Boolean).join(' ') || vt.label) + (v.year ? ' · ' + esc(v.year) : '') + '</p>' +
+          (v.plate ? '<span class="plate">' + esc(v.plate) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="vehicle-stats">' +
+          '<div class="vs-item"><span>Km attuali</span><strong>' + (v.km != null ? fmtNum(v.km) : '—') + '</strong></div>' +
+          '<div class="vs-item"><span>Spesa ' + year + '</span><strong>' + fmtMoney(spend) + '</strong></div>' +
+          '<div class="vs-item"><span>Interventi</span><strong>' + myRecs.length + '</strong></div>' +
+        '</div>' +
+        '<div class="vehicle-actions">' +
+          '<button class="btn btn-secondary btn-sm" data-action="filter-vehicle" data-id="' + esc(v.id) + '">Interventi</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="' + esc(v.id) + '">Modifica</button>' +
+          '<button class="icon-btn danger" data-action="delete-vehicle" data-id="' + esc(v.id) + '" title="Elimina mezzo" aria-label="Elimina mezzo">' + ICON_TRASH + '</button>' +
+        '</div>' +
+        (v.notes ? '<div style="padding:0 16px 14px;font-size:12px;color:var(--muted)">' + esc(v.notes) + '</div>' : '') +
+        '</article>';
+    }).join('') + '</div>';
+  }
+
+  $('#view-vehicles').innerHTML =
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:14px">' +
+      '<button class="btn btn-primary" data-action="new-vehicle">' + ICON_PLUS + ' Aggiungi mezzo</button>' +
+    '</div>' + content;
+}
+
+/* ---------- Statistiche ---------- */
+
+function renderStats() {
+  const years = availableYears();
+  if (!years.includes(String(ui.statsYear))) ui.statsYear = Number(years[0]);
+
+  const year = ui.statsYear;
+  const recs = state.records.filter((r) => String(r.date).slice(0, 4) === String(year));
+  const total = sum(recs, recordTotal);
+  const avg = recs.length ? total / recs.length : 0;
+
+  const byVehicle = state.vehicles.map((v) => {
+    const vr = recs.filter((r) => r.vehicleId === v.id);
+    return { vehicle: v, count: vr.length, total: sum(vr, recordTotal) };
+  }).filter((x) => x.count > 0).sort((a, b) => b.total - a.total);
+
+  const topVehicle = byVehicle[0];
+
+  const catMap = new Map();
+  recs.forEach((r) => {
+    (r.items || []).forEach((it) => {
+      const cur = catMap.get(it.category) || { value: 0, count: 0 };
+      cur.value += itemAllocatedTotal(r, it);
+      cur.count += 1;
+      catMap.set(it.category, cur);
+    });
+  });
+  const catRows = Array.from(catMap.entries()).map(([id, data]) => ({
+    label: getCategory(id).label,
+    color: getCategory(id).color,
+    value: data.value,
+    sub: data.count + '×',
+  })).sort((a, b) => b.value - a.value);
+
+  const monthly = Array.from({ length: 12 }, () => 0);
+  recs.forEach((r) => {
+    const m = Number(String(r.date).slice(5, 7)) - 1;
+    if (m >= 0 && m < 12) monthly[m] += recordTotal(r);
+  });
+  const maxMonth = Math.max(1, ...monthly);
+
+  const topComponents = Array.from(catMap.entries()).map(([id, data]) => ({
+    id, label: getCategory(id).label, count: data.count, total: data.value,
+  })).sort((a, b) => b.count - a.count || b.total - a.total).slice(0, 8);
+
+  const yearSelect = '<select id="statsYear">' + years.map((y) =>
+    '<option value="' + y + '"' + (String(year) === y ? ' selected' : '') + '>' + y + '</option>'
+  ).join('') + '</select>';
+
+  const kpis = '<div class="kpi-grid">' +
+    kpiCard('Spesa ' + year, fmtMoney(total), recs.length + ' ' + pluralize(recs.length, 'intervento', 'interventi')) +
+    kpiCard('Costo medio', fmtMoney(avg), 'per intervento') +
+    kpiCard('Mezzo più costoso', topVehicle ? esc(topVehicle.vehicle.name) : '—', topVehicle ? fmtMoney(topVehicle.total) : 'Nessun dato') +
+    kpiCard('Componenti diversi', String(catMap.size), 'tipologie registrate') +
+    '</div>';
+
+  const catCard = '<div class="card"><div class="card-head"><div><h2>Spesa per componente</h2><div class="sub">Dove va la maggior parte del budget</div></div></div>' +
+    (catRows.length ? barsHTML(catRows) : emptyHTML('📊', 'Nessun dato per il ' + year, 'Seleziona un altro anno o registra nuovi interventi.')) + '</div>';
+
+  const monthCard = '<div class="card"><div class="card-head"><div><h2>Andamento mensile · ' + year + '</h2><div class="sub">Spesa suddivisa per mese</div></div>' +
+    '<div class="spacer"></div><div class="filter-meta">Totale <strong>' + fmtMoney(total) + '</strong></div></div>' +
+    (recs.length ? '<div class="month-chart">' + monthly.map((val, i) => {
+      const h = clamp((val / maxMonth) * 100, 1.5, 100);
+      const label = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'][i];
+      return '<div class="mcol" title="' + label + ': ' + fmtMoney(val) + '">' +
+        '<span class="mvalue">' + (val > 0 ? fmtNum(Math.round(val)) + ' €' : '') + '</span>' +
+        '<div class="mbar-track"><div class="mbar" style="height:' + h + '%"></div></div>' +
+        '<span class="mlabel">' + label + '</span></div>';
+    }).join('') + '</div>' : emptyHTML('📅', 'Nessun dato', 'Non ci sono interventi registrati nel ' + year + '.')) + '</div>';
+
+  const vehicleTable = '<div class="card"><div class="card-head"><div><h2>Per mezzo</h2><div class="sub">Spesa e numero interventi</div></div></div>' +
+    (byVehicle.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Mezzo</th><th class="num">Interventi</th><th class="num">Totale</th><th class="num">Media</th></tr></thead><tbody>' +
+      byVehicle.map((x) => '<tr><td><span class="strong">' + esc(x.vehicle.name) + '</span>' +
+        (x.vehicle.plate ? '<span class="cell-sub mono">' + esc(x.vehicle.plate) + '</span>' : '') + '</td>' +
+        '<td class="num">' + x.count + '</td>' +
+        '<td class="num strong">' + fmtMoney(x.total) + '</td>' +
+        '<td class="num">' + fmtMoney(x.total / x.count) + '</td></tr>').join('') +
+      '</tbody></table></div>' : emptyHTML('🚗', 'Nessun mezzo con spese', 'Non risultano interventi associati a mezzi per il ' + year + '.')) + '</div>';
+
+  const topTable = '<div class="card"><div class="card-head"><div><h2>Componenti più sostituiti</h2><div class="sub">Per numero di interventi</div></div></div>' +
+    (topComponents.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Componente</th><th class="num">Volte</th><th class="num">Totale</th></tr></thead><tbody>' +
+      topComponents.map((x) => '<tr><td>' + categoryBadge(x.id) + '</td>' +
+        '<td class="num">' + x.count + '</td><td class="num strong">' + fmtMoney(x.total) + '</td></tr>').join('') +
+      '</tbody></table></div>' : emptyHTML('🔧', 'Nessun componente', 'Registra interventi per vedere la classifica.')) + '</div>';
+
+  $('#view-stats').innerHTML =
+    '<div class="toolbar"><div class="field-inline"><label for="statsYear">Anno solare</label>' + yearSelect + '</div>' +
+    '<div class="filter-meta">' + recs.length + ' interventi nel ' + year + '</div></div>' +
+    kpis + catCard +
+    '<div style="height:16px"></div>' + monthCard +
+    '<div style="height:16px"></div>' +
+    '<div class="grid-2-even">' + vehicleTable + topTable + '</div>';
+}
+
+/* ---------- Dati & Backup ---------- */
+
+function syncCardHTML() {
+  const connected = !!syncCfg.gistId;
+  const hasToken = !!syncCfg.token;
+  const status = {
+    ok: ['badge-ok', 'Sincronizzato'],
+    syncing: ['badge-neutral', 'Sincronizzazione…'],
+    error: ['badge-danger', 'Errore'],
+    off: ['badge-neutral', 'Non attivo'],
+  }[syncCfg.lastStatus] || ['badge-neutral', 'Non attivo'];
+
+  const when = syncCfg.lastSyncAt ? new Date(syncCfg.lastSyncAt) : null;
+  const whenLabel = when && !Number.isNaN(when.getTime())
+    ? when.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : 'mai';
+
+  let body;
+  if (!hasToken) {
+    body =
+      '<p class="sync-intro">Collega questo dispositivo allo stesso archivio per ritrovare gli stessi mezzi e interventi su telefono, tablet e computer.</p>' +
+      '<ol class="sync-steps">' +
+        '<li>Crea un <strong>token GitHub</strong> con il permesso <code>gist</code> (vedi <code>GUIDA-GITHUB.md</code>).</li>' +
+        '<li>Incolla il token qui sotto e premi <strong>Connetti</strong>.</li>' +
+        '<li>Sugli altri dispositivi ripeti con lo stesso token: l\'archivio viene riconosciuto in automatico.</li>' +
+      '</ol>' +
+      '<div class="sync-form">' +
+        '<input type="password" id="syncToken" placeholder="Token GitHub (ghp_… oppure github_pat_…)" autocomplete="off" spellcheck="false" aria-label="Token GitHub">' +
+        '<button class="btn btn-primary btn-sm" data-action="sync-connect">Connetti</button>' +
+      '</div>' +
+      '<p class="sync-note">Il token resta solo su questo dispositivo e non viene mai scritto nell\'archivio condiviso.</p>';
+  } else {
+    body =
+      '<div class="sync-status"><span class="badge ' + status[0] + '">' + status[1] + '</span>' +
+        '<span>Ultima sincronizzazione: <strong>' + esc(whenLabel) + '</strong></span></div>' +
+      (syncCfg.lastStatus === 'error' && syncCfg.lastError ? '<p class="sync-error">' + esc(syncCfg.lastError) + '</p>' : '') +
+      '<div class="sync-form">' +
+        '<button class="btn btn-secondary btn-sm" data-action="sync-now">Sincronizza ora</button>' +
+        '<label class="sync-toggle"><input type="checkbox" id="syncAuto"' + (syncCfg.auto ? ' checked' : '') + '> Automatica</label>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-secondary btn-sm" data-action="sync-disconnect">Disconnetti</button>' +
+      '</div>' +
+      (connected
+        ? '<p class="sync-note">Archivio condiviso: <code>' + esc(syncCfg.gistId) + '</code>. Usa lo stesso token su un altro dispositivo per collegarlo.</p>'
+        : '<p class="sync-note">Token salvato. Premi <strong>Sincronizza ora</strong> per creare o collegare l\'archivio condiviso.</p>');
+  }
+
+  return '<div class="card" style="margin-bottom:16px">' +
+    '<div class="card-head"><div><h2>Sincronizzazione tra dispositivi</h2>' +
+    '<div class="sub">Un unico registro su tutti i tuoi dispositivi, tramite un Gist privato di GitHub</div></div></div>' +
+    '<div class="card-pad">' + body + '</div>' +
+    '</div>';
+}
+
+function renderData() {
+  const bytes = new Blob([JSON.stringify(state)]).size;
+  const kb = bytes / 1024;
+  const pct = clamp((bytes / (5 * 1024 * 1024)) * 100, 1, 100);
+  const dates = state.records.map((r) => r.date).filter(Boolean).sort();
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+
+  $('#view-data').innerHTML =
+    '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div><h2>Backup e ripristino</h2><div class="sub">Conserva una copia dei tuoi dati o spostali su un altro dispositivo</div></div></div>' +
+      '<div class="panel-list">' +
+        panelRow('Esporta backup (JSON)', 'File completo con mezzi, interventi e impostazioni. Consigliato una volta al mese.',
+          '<button class="btn btn-primary btn-sm" data-action="export-json">Scarica JSON</button>') +
+        panelRow('Esporta tabella (CSV)', 'Apri gli interventi in Excel o Fogli Google. Separatore ";" e decimali con virgola.',
+          '<button class="btn btn-secondary btn-sm" data-action="export-csv">Scarica CSV</button>') +
+        panelRow('Importa backup (JSON)', 'Sostituisce i dati attuali con quelli contenuti nel file selezionato.',
+          '<button class="btn btn-secondary btn-sm" data-action="import-json">Scegli file…</button>') +
+      '</div>' +
+    '</div>' +
+
+    syncCardHTML() +
+
+    '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div><h2>Archivio locale</h2><div class="sub">Spazio occupato su questo browser</div></div></div>' +
+      '<div class="card-pad">' +
+        '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+          '<span style="font-size:13px;color:var(--muted)"><strong style="color:var(--text)">' + state.vehicles.length + '</strong> mezzi · <strong style="color:var(--text)">' + state.records.length + '</strong> interventi · <strong style="color:var(--text)">' + sum(state.records, (r) => (r.items || []).length) + '</strong> componenti</span>' +
+          '<span style="font-size:13px;color:var(--muted)">' + (kb < 1024 ? kb.toFixed(1) + ' KB' : (kb / 1024).toFixed(2) + ' MB') + ' usati</span>' +
+        '</div>' +
+        '<div class="storage-bar"><div style="width:' + pct + '%"></div></div>' +
+        (first ? '<p style="font-size:12px;color:var(--muted);margin-top:10px">Registrazioni dal ' + fmtDate(first) + ' al ' + fmtDate(last) + '.</p>' : '') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div><h2>Dati di esempio</h2><div class="sub">Per esplorare l\'app con contenuti realistici</div></div></div>' +
+      '<div class="panel-list">' +
+        panelRow('Carica dati dimostrativi', 'Due mezzi e una ventina di interventi di esempio. Attenzione: sostituisce i dati attuali.',
+          '<button class="btn btn-secondary btn-sm" data-action="load-demo">Carica esempio</button>') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-head"><div><h2>Zona pericolosa</h2><div class="sub">Operazioni irreversibili</div></div></div>' +
+      '<div class="panel-list">' +
+        panelRow('Cancella tutti i dati', 'Rimuove definitivamente mezzi, interventi e impostazioni da questo dispositivo.',
+          '<button class="btn btn-danger-soft btn-sm" data-action="reset-data">Cancella tutto</button>') +
+      '</div>' +
+    '</div>' +
+    '<p style="font-size:11.8px;color:var(--faint);margin-top:16px;line-height:1.6">I dati sono salvati nel browser (localStorage) di questo dispositivo. Attivando la sincronizzazione vengono copiati in un Gist privato del tuo account GitHub, così li ritrovi su tutti i dispositivi collegati. Senza sincronizzazione non vengono inviati a nessun server: se cancelli i dati di navigazione, usa un backup JSON per ripristinarli.</p>';
+}
+
+function panelRow(title, desc, actions) {
+  return '<div class="panel-row"><div class="pr-body"><h3>' + esc(title) + '</h3><p>' + esc(desc) + '</p></div>' +
+    '<div class="pr-actions">' + actions + '</div></div>';
+}
+
+/* ---------- Modali ---------- */
+
+function showModal(innerHTML, opts = {}) {
+  const root = $('#modalRoot');
+  root.innerHTML = '<div class="modal-overlay" data-action="modal-backdrop">' +
+    '<div class="modal ' + (opts.narrow ? 'narrow' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || 'Finestra') + '">' +
+    innerHTML + '</div></div>';
+  document.body.style.overflow = 'hidden';
+  const firstField = root.querySelector('input:not([type="hidden"]), select, textarea');
+  if (firstField) setTimeout(() => firstField.focus(), 40);
+}
+
+function closeModal() {
+  $('#modalRoot').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+function vehicleFormHTML(v) {
+  const isEdit = !!v;
+  const typeOptions = VEHICLE_TYPES.map((t) =>
+    '<option value="' + t.id + '"' + ((v && v.type === t.id) || (!v && t.id === 'auto') ? ' selected' : '') + '>' + t.icon + ' ' + t.label + '</option>'
+  ).join('');
+
+  return '<form id="vehicleForm" novalidate>' +
+    '<div class="modal-head"><div><h2>' + (isEdit ? 'Modifica mezzo' : 'Nuovo mezzo') + '</h2>' +
+    '<p>I dati del veicolo servono per calcolare i promemoria in base ai km.</p></div>' +
+    '<button type="button" class="icon-btn" data-action="close-modal" aria-label="Chiudi">✕</button></div>' +
+    '<div class="modal-body"><div class="form-grid">' +
+      '<div class="field span-2"><label for="v_name">Nome / etichetta <span class="req">*</span></label>' +
+        '<input type="text" id="v_name" name="name" maxlength="60" placeholder="es. Auto di famiglia" value="' + esc(v ? v.name : '') + '" required>' +
+        '<span class="err">Inserisci un nome per riconoscere il mezzo</span></div>' +
+      '<div class="field"><label for="v_type">Tipo</label><select id="v_type" name="type">' + typeOptions + '</select></div>' +
+      '<div class="field"><label for="v_plate">Targa</label><input type="text" id="v_plate" name="plate" maxlength="20" placeholder="es. AB123CD" value="' + esc(v ? v.plate : '') + '"></div>' +
+      '<div class="field"><label for="v_brand">Marca</label><input type="text" id="v_brand" name="brand" maxlength="40" placeholder="es. Fiat" value="' + esc(v ? v.brand : '') + '"></div>' +
+      '<div class="field"><label for="v_model">Modello</label><input type="text" id="v_model" name="model" maxlength="60" placeholder="es. Panda 1.2" value="' + esc(v ? v.model : '') + '"></div>' +
+      '<div class="field"><label for="v_year">Anno di immatricolazione</label><input type="number" id="v_year" name="year" min="1900" max="2100" step="1" placeholder="es. 2018" value="' + esc(v ? v.year : '') + '"></div>' +
+      '<div class="field"><label for="v_km">Km attuali</label><input type="number" id="v_km" name="km" min="0" step="1" placeholder="es. 92450" value="' + (v && v.km != null ? v.km : '') + '">' +
+        '<span class="help">Aggiornalo periodicamente per i promemoria chilometrici.</span></div>' +
+      '<div class="field span-2"><label for="v_notes">Note</label><textarea id="v_notes" name="notes" rows="2" maxlength="300" placeholder="es. tagliandi, assicurazione, particolarità">' + esc(v ? v.notes : '') + '</textarea></div>' +
+    '</div></div>' +
+    '<div class="modal-foot">' +
+      '<button type="button" class="btn btn-secondary" data-action="close-modal">Annulla</button>' +
+      '<span class="spacer"></span>' +
+      '<button type="submit" class="btn btn-primary">' + (isEdit ? 'Salva modifiche' : 'Aggiungi mezzo') + '</button>' +
+    '</div></form>';
+}
+
+function openVehicleModal(id) {
+  const v = id ? getVehicle(id) : null;
+  showModal(vehicleFormHTML(v), { label: v ? 'Modifica mezzo' : 'Nuovo mezzo' });
+  const form = $('#vehicleForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameField = $('#v_name');
+    const name = nameField.value.trim();
+    if (!name) {
+      nameField.closest('.field').classList.add('has-error');
+      nameField.focus();
+      return;
+    }
+    const data = {
+      id: v ? v.id : uid('veh'),
+      name,
+      type: $('#v_type').value,
+      plate: $('#v_plate').value.trim().toUpperCase(),
+      brand: $('#v_brand').value.trim(),
+      model: $('#v_model').value.trim(),
+      year: $('#v_year').value.trim(),
+      km: parseNum($('#v_km').value),
+      notes: $('#v_notes').value.trim(),
+      createdAt: v ? v.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    if (v) {
+      const idx = state.vehicles.findIndex((x) => x.id === v.id);
+      state.vehicles[idx] = data;
+      toast('Mezzo aggiornato');
+    } else {
+      state.vehicles.push(data);
+      toast('Mezzo aggiunto');
+    }
+    saveState();
+    closeModal();
+    renderCurrent();
+  });
+}
+
+function itemCardHTML(item, index, canRemove) {
+  const catOptions = '<option value="">— Seleziona componente —</option>' + CATEGORIES.map((c) =>
+    '<option value="' + c.id + '"' + (item.category === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>'
+  ).join('');
+
+  return '<div class="item-card" data-item-id="' + esc(item.id) + '">' +
+    '<div class="item-head">' +
+      '<span class="item-index">' + (index + 1) + '</span>' +
+      '<div class="item-cat-field">' +
+        '<select class="it-category" aria-label="Componente">' + catOptions + '</select>' +
+        '<span class="err">Seleziona il componente</span>' +
+      '</div>' +
+      '<button type="button" class="icon-btn danger" data-action="remove-item" data-item="' + esc(item.id) + '"' +
+        (canRemove ? '' : ' disabled') + ' title="Rimuovi componente" aria-label="Rimuovi componente">' + ICON_TRASH + '</button>' +
+    '</div>' +
+    '<div class="item-grid">' +
+      '<div class="field"><label>Marca</label><input type="text" class="it-brand" maxlength="60" aria-label="Marca" placeholder="es. Bosch" value="' + esc(item.brand) + '"></div>' +
+      '<div class="field"><label>Codice ricambio</label><input type="text" class="it-code" maxlength="60" aria-label="Codice ricambio" placeholder="es. 0 986 452 019" value="' + esc(item.partNumber) + '"></div>' +
+      '<div class="field"><label>Quantità</label><input type="number" class="it-qty" min="0" step="0.01" aria-label="Quantità" value="' + (item.qty != null ? item.qty : 1) + '"></div>' +
+      '<div class="field"><label>Unità</label><input type="text" class="it-unit" list="unitList" maxlength="10" aria-label="Unità" value="' + esc(item.unit) + '"></div>' +
+      '<div class="field"><label>Prezzo unitario (€)</label><input type="number" class="it-price" min="0" step="0.01" aria-label="Prezzo unitario" value="' + (item.unitPrice || 0) + '"></div>' +
+    '</div>' +
+    '<details class="item-reminder"' + ((item.nextKm != null || item.nextDate) ? ' open' : '') + '>' +
+      '<summary>Promemoria prossima sostituzione</summary>' +
+      '<div class="item-grid item-grid-2">' +
+        '<div class="field"><label>Entro i km</label><input type="number" class="it-nextkm" min="0" step="1" aria-label="Prossima sostituzione entro i km" placeholder="es. 95000" value="' + (item.nextKm != null ? item.nextKm : '') + '"></div>' +
+        '<div class="field"><label>Entro il</label><input type="date" class="it-nextdate" aria-label="Prossima sostituzione entro il" value="' + esc(item.nextDate) + '"></div>' +
+      '</div>' +
+    '</details>' +
+  '</div>';
+}
+
+function renderItemList(items, focusIndex) {
+  const list = $('#itemsList');
+  if (!list) return;
+  list.innerHTML = items.map((it, i) => itemCardHTML(it, i, items.length > 1)).join('');
+  updateRecordTotal();
+  if (focusIndex != null && list.children[focusIndex]) {
+    const sel = list.children[focusIndex].querySelector('.it-category');
+    if (sel) sel.focus();
+  }
+}
+
+function collectItemRows() {
+  return $$('#itemsList .item-card').map((card) => ({
+    id: card.dataset.itemId,
+    category: card.querySelector('.it-category').value,
+    brand: card.querySelector('.it-brand').value.trim(),
+    partNumber: card.querySelector('.it-code').value.trim(),
+    qty: parseNum(card.querySelector('.it-qty').value),
+    unit: card.querySelector('.it-unit').value.trim() || 'pz',
+    unitPrice: parseNum(card.querySelector('.it-price').value) || 0,
+    nextKm: parseNum(card.querySelector('.it-nextkm').value),
+    nextDate: card.querySelector('.it-nextdate').value || '',
+  }));
+}
+
+function recordFormHTML(r) {
+  const isEdit = !!r;
+  const items = r && Array.isArray(r.items) && r.items.length ? r.items : [blankItem()];
+  const vehicleOptions = '<option value="">— Seleziona un mezzo —</option>' + state.vehicles.map((v) =>
+    '<option value="' + esc(v.id) + '"' + (r && r.vehicleId === v.id ? ' selected' : '') + '>' +
+    esc(v.name) + (v.plate ? ' · ' + esc(v.plate) : '') + '</option>'
+  ).join('');
+  const typeOptions = RECORD_TYPES.map((t) =>
+    '<option value="' + t + '"' + ((r ? r.type : 'Sostituzione') === t ? ' selected' : '') + '>' + t + '</option>'
+  ).join('');
+
+  return '<form id="recordForm" novalidate>' +
+    '<div class="modal-head"><div><h2>' + (isEdit ? 'Modifica intervento' : 'Nuovo intervento') + '</h2>' +
+    '<p>Puoi registrare più componenti cambiati nello stesso intervento.</p></div>' +
+    '<button type="button" class="icon-btn" data-action="close-modal" aria-label="Chiudi">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="form-grid">' +
+        '<div class="section-label">Dati principali</div>' +
+        '<div class="field"><label for="r_vehicle">Mezzo <span class="req">*</span></label><select id="r_vehicle" name="vehicleId" required>' + vehicleOptions + '</select><span class="err">Seleziona il mezzo</span></div>' +
+        '<div class="field"><label for="r_type">Tipo di intervento</label><select id="r_type" name="type">' + typeOptions + '</select></div>' +
+        '<div class="field"><label for="r_date">Data <span class="req">*</span></label><input type="date" id="r_date" name="date" value="' + esc(r && r.date ? r.date : todayISO()) + '" required><span class="err">Inserisci una data valida</span></div>' +
+        '<div class="field"><label for="r_km">Km del mezzo</label><input type="number" id="r_km" name="km" min="0" step="1" inputmode="numeric" placeholder="es. 84500" value="' + (r && r.km != null ? r.km : '') + '"><span class="help">Chilometri al momento dell\'intervento</span></div>' +
+        '<div class="section-label">Dettagli</div>' +
+        '<div class="field"><label for="r_workshop">Officina / fornitore</label><input type="text" id="r_workshop" name="workshop" maxlength="80" placeholder="es. Officina Rossi" value="' + esc(r ? r.workshop : '') + '"></div>' +
+        '<div class="field"><label for="r_labor">Manodopera totale (€)</label><input type="number" id="r_labor" name="labor" min="0" step="0.01" value="' + (r ? (Number(r.labor) || 0) : 0) + '"><span class="help">Costo del lavoro per l\'intero intervento</span></div>' +
+      '</div>' +
+
+      '<div class="items-block">' +
+        '<div class="items-head">' +
+          '<div><h3>Componenti sostituiti <span class="req">*</span></h3>' +
+          '<p>Aggiungi tutti i componenti cambiati: ognuno ha marca, codice, quantità e prezzo.</p></div>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="add-item">' + ICON_PLUS + ' Aggiungi componente</button>' +
+        '</div>' +
+        '<div id="itemsList">' + items.map((it, i) => itemCardHTML(it, i, items.length > 1)).join('') + '</div>' +
+        '<datalist id="unitList"><option>pz</option><option>L</option><option>kg</option><option>m</option><option>set</option><option>h</option></datalist>' +
+        '<p class="items-hint">Totale componenti: <strong id="itemCount">' + items.length + '</strong> · la manodopera è unica per l\'intervento.</p>' +
+      '</div>' +
+
+      '<div class="form-grid" style="margin-top:16px">' +
+        '<div class="field span-2"><label for="r_notes">Note</label><textarea id="r_notes" name="notes" rows="2" maxlength="500" placeholder="es. olio 5W-30, misura 205/55 R16, coppia serraggio…">' + esc(r ? r.notes : '') + '</textarea></div>' +
+      '</div>' +
+
+      '<div class="total-box" style="margin-top:16px"><span>Totale intervento (somma componenti + manodopera)</span><strong id="recTotal">' + fmtMoney(r ? recordTotal(r) : 0) + '</strong></div>' +
+    '</div>' +
+    '<div class="modal-foot">' +
+      '<button type="button" class="btn btn-secondary" data-action="close-modal">Annulla</button>' +
+      (isEdit ? '<button type="button" class="btn btn-danger-soft" data-action="delete-record" data-id="' + esc(r.id) + '">Elimina</button>' : '') +
+      '<span class="spacer"></span>' +
+      '<button type="submit" class="btn btn-primary">' + (isEdit ? 'Salva modifiche' : 'Registra intervento') + '</button>' +
+    '</div></form>';
+}
+
+function updateRecordTotal() {
+  const list = $('#itemsList');
+  if (!list) return;
+  const material = sum($$('.item-card', list), (card) => {
+    const qty = parseNum(card.querySelector('.it-qty').value) || 0;
+    const price = parseNum(card.querySelector('.it-price').value) || 0;
+    return qty * price;
+  });
+  const labor = parseNum($('#r_labor')?.value) || 0;
+  const el = $('#recTotal');
+  if (el) el.textContent = fmtMoney(material + labor);
+  const cnt = $('#itemCount');
+  if (cnt) cnt.textContent = $$('.item-card', list).length;
+}
+
+function openRecordModal(id) {
+  if (!state.vehicles.length) {
+    toast('Aggiungi prima un mezzo', true);
+    openVehicleModal();
+    return;
+  }
+  const r = id ? state.records.find((x) => x.id === id) : null;
+  showModal(recordFormHTML(r), { label: r ? 'Modifica intervento' : 'Nuovo intervento' });
+  updateRecordTotal();
+
+  const form = $('#recordForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const vehicleField = $('#r_vehicle');
+    const dateField = $('#r_date');
+    let valid = true;
+
+    [vehicleField, dateField].forEach((f) => f.closest('.field').classList.remove('has-error'));
+    if (!vehicleField.value) { vehicleField.closest('.field').classList.add('has-error'); valid = false; }
+    if (!dateField.value) { dateField.closest('.field').classList.add('has-error'); valid = false; }
+
+    // Ogni componente deve avere una categoria selezionata.
+    const itemCards = $$('#itemsList .item-card');
+    itemCards.forEach((card) => card.classList.remove('has-error'));
+    const items = collectItemRows();
+    items.forEach((it, i) => {
+      if (!it.category) {
+        itemCards[i].classList.add('has-error');
+        valid = false;
+      }
+    });
+    if (!items.length) valid = false;
+
+    if (!valid) {
+      const firstErr = form.querySelector('.has-error input, .has-error select');
+      if (firstErr) {
+        firstErr.focus();
+        firstErr.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const labor = Math.max(0, parseNum($('#r_labor').value) || 0);
+    const km = parseNum($('#r_km').value);
+    const cleanItems = items.map((it) => ({
+      id: it.id || uid('itm'),
+      category: it.category,
+      brand: it.brand,
+      partNumber: it.partNumber,
+      qty: Math.max(0, it.qty == null ? 1 : it.qty),
+      unit: it.unit || 'pz',
+      unitPrice: Math.max(0, it.unitPrice || 0),
+      nextKm: it.nextKm,
+      nextDate: it.nextDate || '',
+    }));
+
+    const data = {
+      id: r ? r.id : uid('rec'),
+      vehicleId: vehicleField.value,
+      type: $('#r_type').value,
+      date: dateField.value,
+      km,
+      workshop: $('#r_workshop').value.trim(),
+      notes: $('#r_notes').value.trim(),
+      labor,
+      items: cleanItems,
+      total: round2(sum(cleanItems, itemMaterial) + labor),
+      createdAt: r ? r.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (r) {
+      const idx = state.records.findIndex((x) => x.id === r.id);
+      state.records[idx] = data;
+      toast('Intervento aggiornato');
+    } else {
+      state.records.push(data);
+      toast(cleanItems.length > 1 ? 'Intervento registrato (' + cleanItems.length + ' componenti)' : 'Intervento registrato');
+    }
+
+    // Aggiorna i km del mezzo se il valore inserito è superiore
+    const veh = getVehicle(data.vehicleId);
+    if (veh && data.km != null && (veh.km == null || data.km > veh.km)) {
+      veh.km = data.km;
+    }
+
+    saveState();
+    closeModal();
+    renderCurrent();
+  });
+}
+
+/* ---------- Conferme e toast ---------- */
+
+function confirmDialog(opts) {
+  return new Promise((resolve) => {
+    const html = '<div class="modal-head"><div><h2>' + esc(opts.title) + '</h2></div>' +
+      '<button type="button" class="icon-btn" data-action="close-modal" aria-label="Chiudi">✕</button></div>' +
+      '<div class="modal-body"><p class="confirm-text">' + opts.message + '</p></div>' +
+      '<div class="modal-foot"><button type="button" class="btn btn-secondary" data-action="close-modal">Annulla</button>' +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="btn ' + (opts.danger === false ? 'btn-primary' : 'btn-danger') + '" id="confirmYes">' + esc(opts.confirmLabel || 'Conferma') + '</button></div>';
+    showModal(html, { narrow: true, label: opts.title });
+    $('#confirmYes').addEventListener('click', () => { closeModal(); resolve(true); });
+    const overlay = $('.modal-overlay');
+    const obs = new MutationObserver(() => {
+      if (!$('#modalRoot').innerHTML) { obs.disconnect(); resolve(false); }
+    });
+    obs.observe($('#modalRoot'), { childList: true, subtree: true });
+  });
+}
+
+let toastTimer = null;
+function toast(message, isError = false) {
+  const root = $('#toastRoot');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = (isError
+    ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f97066" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>') +
+    '<span>' + esc(message) + '</span>';
+  root.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, 2600);
+  if (toastTimer) clearTimeout(toastTimer);
+}
+
+/* ---------- Export / Import ---------- */
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportJSON() {
+  const payload = JSON.stringify(state, null, 2);
+  downloadFile('registro-mezzi-' + todayISO() + '.json', payload, 'application/json');
+  toast('Backup JSON scaricato');
+}
+
+function csvEscape(value) {
+  const s = String(value == null ? '' : value);
+  if (/[;"\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function exportCSV() {
+  if (!state.records.length) { toast('Nessun intervento da esportare', true); return; }
+  const headers = ['Data', 'Mezzo', 'Targa', 'Tipo', 'Componente', 'Marca', 'Codice', 'Quantita', 'Unita', 'Prezzo unitario', 'Quota manodopera', 'Totale riga', 'Km', 'Officina', 'Prossima data', 'Prossimi km', 'Note'];
+  const lines = [headers.join(';')];
+  let rowCount = 0;
+  sortedRecords(state.records).forEach((r) => {
+    const v = getVehicle(r.vehicleId);
+    (r.items || []).forEach((it) => {
+      const allocated = itemAllocatedTotal(r, it);
+      const laborShare = round2(allocated - itemMaterial(it));
+      rowCount += 1;
+      lines.push([
+        fmtDate(r.date),
+        v ? v.name : '',
+        v ? v.plate : '',
+        r.type,
+        getCategory(it.category).label,
+        it.brand,
+        it.partNumber,
+        String(it.qty).replace('.', ','),
+        it.unit,
+        String(Number(it.unitPrice) || 0).replace('.', ','),
+        String(laborShare).replace('.', ','),
+        String(allocated).replace('.', ','),
+        r.km == null ? '' : r.km,
+        r.workshop,
+        it.nextDate ? fmtDate(it.nextDate) : '',
+        it.nextKm == null ? '' : it.nextKm,
+        r.notes,
+      ].map(csvEscape).join(';'));
+    });
+  });
+  downloadFile('interventi-' + todayISO() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('CSV esportato (' + rowCount + ' ' + pluralize(rowCount, 'componente', 'componenti') + ')');
+}
+
+function importJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(reader.result));
+      } catch (err) {
+        toast('File JSON non valido', true);
+        return;
+      }
+      if (!parsed || !Array.isArray(parsed.vehicles) || !Array.isArray(parsed.records)) {
+        toast('Il file non contiene un backup valido', true);
+        return;
+      }
+      const ok = await confirmDialog({
+        title: 'Importare il backup?',
+        message: 'Verranno sostituiti i dati attuali con <strong>' + parsed.vehicles.length + ' mezzi</strong> e <strong>' + parsed.records.length + ' interventi</strong> dal file selezionato.',
+        confirmLabel: 'Importa',
+        danger: false,
+      });
+      if (!ok) return;
+      replaceState(parsed);
+      applyTheme();
+      ui.filters = { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' };
+      setView('dashboard');
+      toast('Backup importato correttamente');
+    };
+    reader.readAsText(file);
+  });
+  document.body.appendChild(input);
+  input.click();
+  setTimeout(() => input.remove(), 1000);
+}
+
+/* ---------- Dati demo ---------- */
+
+function loadDemoData() {
+  const Y = new Date().getFullYear();
+  const veh1 = 'veh_demo_panda';
+  const veh2 = 'veh_demo_sh';
+  const vehicles = [
+    { id: veh1, name: 'Auto di famiglia', type: 'auto', plate: 'AB123CD', brand: 'Fiat', model: 'Panda 1.2', year: '2018', km: 92450, notes: 'Tagliando ogni 15.000 km', createdAt: new Date().toISOString() },
+    { id: veh2, name: 'Scooter città', type: 'scooter', plate: 'XY456ZW', brand: 'Honda', model: 'SH 125', year: '2021', km: 21800, notes: '', createdAt: new Date().toISOString() },
+  ];
+
+  const rec = (vehicleId, type, daysAgo, km, workshop, notes, labor, items) => ({
+    id: uid('rec'),
+    vehicleId,
+    type,
+    date: dateDaysAgo(daysAgo),
+    km,
+    workshop,
+    notes,
+    labor,
+    items: items.map(([category, brand, partNumber, qty, unit, unitPrice, nextKm, nextDate]) => ({
+      id: uid('itm'),
+      category,
+      brand,
+      partNumber,
+      qty,
+      unit,
+      unitPrice,
+      nextKm: nextKm == null ? null : nextKm,
+      nextDate: nextDate || '',
+    })),
+    createdAt: new Date().toISOString(),
+    updatedAt: null,
+  });
+
+  const records = [
+    // Un unico tagliando con quattro componenti
+    rec(veh1, 'Sostituzione', 42, 91200, 'Officina Rossi', 'Tagliando completo: olio 5W-30 e filtri', 45, [
+      ['olio-motore', 'Castrol', 'EDGE 5W-30', 4, 'L', 11.5, 106200, ''],
+      ['filtro-olio', 'Bosch', '0 986 452 019', 1, 'pz', 9.9, 106200, ''],
+      ['filtro-aria', 'Mann-Filter', 'C 25 114', 1, 'pz', 12.4, 106200, ''],
+      ['filtro-abitacolo', 'Mann-Filter', 'CU 18 002', 1, 'pz', 14.8, 106200, ''],
+    ]),
+    rec(veh1, 'Sostituzione', 130, 88500, 'Officina Rossi', 'Pastiglie anteriori', 30, [
+      ['pastiglie-freni', 'Brembo', 'P 23 096', 1, 'set', 38.5, 128500, ''],
+    ]),
+    rec(veh1, 'Sostituzione', 210, 85300, 'Gommista Bianchi', 'Pneumatici estivi, equilibratura inclusa', 40, [
+      ['pneumatici', 'Michelin', '205/55 R16 91V', 4, 'pz', 78, null, dateDaysAgo(-400)],
+    ]),
+    rec(veh1, 'Sostituzione', 300, 80400, 'Elettrauto Verdi', 'Sostituita per avviamento difficoltoso', 15, [
+      ['batteria', 'Varta', 'D24 Blue Dynamic 60Ah', 1, 'pz', 89, null, dateDaysAgo(-700)],
+    ]),
+    rec(veh1, 'Sostituzione', 95, 89800, 'Fai da te', '', 0, [
+      ['tergicristalli', 'Bosch', 'Aerotwin A 297 S', 1, 'set', 24.9, null, ''],
+    ]),
+    rec(veh1, 'Manutenzione', 340, 79200, 'Officina Rossi', 'Spurgo impianto completo', 20, [
+      ['liquido-freni', 'ATE', 'DOT 4 SL.6', 1, 'L', 12.5, null, dateDaysAgo(-390)],
+    ]),
+    rec(veh1, 'Sostituzione', 55, 90800, 'Fai da te', 'Anabbaglianti anteriori', 0, [
+      ['lampadine', 'Philips', 'H7 Vision', 2, 'pz', 8.9, null, ''],
+    ]),
+    // Tagliando scooter con olio + filtro
+    rec(veh2, 'Sostituzione', 70, 20800, 'Moto Officina Duemila', 'Cambio olio motore e filtro', 18, [
+      ['olio-motore', 'Motul', '7100 10W-40', 1.2, 'L', 13.9, 24800, ''],
+      ['filtro-olio', 'Hiflo', 'HF 204', 1, 'pz', 7.5, 24800, ''],
+    ]),
+    rec(veh2, 'Sostituzione', 160, 19600, 'Moto Officina Duemila', '', 12, [
+      ['candele', 'NGK', 'CR8EH-9', 1, 'pz', 11.2, 29600, ''],
+    ]),
+    rec(veh2, 'Sostituzione', 120, 20100, 'Gommista Bianchi', 'Anteriore e posteriore', 25, [
+      ['pneumatici', 'Pirelli', '120/70-14', 2, 'pz', 62, null, dateDaysAgo(-300)],
+    ]),
+    rec(veh2, 'Sostituzione', 220, 18900, 'Moto Officina Duemila', 'Freno anteriore', 15, [
+      ['pastiglie-freni', 'Brembo', '07048', 1, 'set', 22.4, 26900, ''],
+    ]),
+    rec(veh2, 'Sostituzione', 330, 17600, 'Moto Officina Duemila', 'Kit catena + pignone + corona', 25, [
+      ['catena-trasmissione', 'DID', '428 VX', 1, 'pz', 45, 32600, ''],
+    ]),
+  ];
+
+  // Qualche intervento dell'anno precedente per il confronto
+  records.push({
+    id: uid('rec'), vehicleId: veh1, type: 'Sostituzione',
+    date: (Y - 1) + '-06-18', km: 74200, workshop: 'Officina Rossi', notes: 'Kit cinghia + tenditore',
+    labor: 120, items: [{
+      id: uid('itm'), category: 'cinghia-distribuzione', brand: 'Gates', partNumber: 'KP25562XS',
+      qty: 1, unit: 'pz', unitPrice: 68, nextKm: 134200, nextDate: '',
+    }],
+    createdAt: new Date().toISOString(), updatedAt: null,
+  });
+  records.push({
+    id: uid('rec'), vehicleId: veh2, type: 'Manutenzione',
+    date: (Y - 1) + '-09-05', km: 16200, workshop: 'Moto Officina Duemila', notes: '',
+    labor: 18, items: [{
+      id: uid('itm'), category: 'olio-motore', brand: 'Motul', partNumber: '7100 10W-40',
+      qty: 1.2, unit: 'L', unitPrice: 13.9, nextKm: 20200, nextDate: '',
+    }],
+    createdAt: new Date().toISOString(), updatedAt: null,
+  });
+
+  return { version: 1, vehicles, records, settings: { theme: state.settings.theme } };
+}
+
+/* ---------- Eventi ---------- */
+
+document.addEventListener('click', async (e) => {
+  const navBtn = e.target.closest('.nav-btn[data-view]');
+  if (navBtn) { setView(navBtn.dataset.view); return; }
+
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch (action) {
+    case 'toggle-theme':
+      toggleTheme();
+      break;
+    case 'toggle-sidebar':
+      if ($('#sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
+      break;
+    case 'modal-backdrop':
+      if (e.target === el) closeModal();
+      break;
+    case 'close-modal':
+      closeModal();
+      break;
+    case 'new-record':
+      openRecordModal();
+      break;
+    case 'new-vehicle':
+      openVehicleModal();
+      break;
+    case 'edit-record':
+      if (id) openRecordModal(id);
+      break;
+    case 'edit-vehicle':
+      if (id) openVehicleModal(id);
+      break;
+    case 'delete-record': {
+      const r = state.records.find((x) => x.id === id);
+      if (!r) break;
+      const ok = await confirmDialog({
+        title: 'Eliminare l\'intervento?',
+        message: 'Verrà eliminata la registrazione del <strong>' + fmtDate(r.date) + '</strong> con <strong>' + esc(recordComponentsLabel(r)) + '</strong>. L\'operazione non può essere annullata.',
+        confirmLabel: 'Elimina',
+      });
+      if (!ok) break;
+      state.deleted.records.push({ id: id, at: new Date().toISOString() });
+      state.records = state.records.filter((x) => x.id !== id);
+      saveState();
+      renderCurrent();
+      toast('Intervento eliminato');
+      break;
+    }
+    case 'delete-vehicle': {
+      const v = getVehicle(id);
+      if (!v) break;
+      const count = state.records.filter((r) => r.vehicleId === id).length;
+      const ok = await confirmDialog({
+        title: 'Eliminare il mezzo?',
+        message: 'Stai per eliminare <strong>' + esc(v.name) + '</strong>' + (count ? ' e i suoi <strong>' + count + ' interventi</strong> collegati' : '') + '. L\'operazione non può essere annullata.',
+        confirmLabel: 'Elimina mezzo',
+      });
+      if (!ok) break;
+      const at = new Date().toISOString();
+      state.deleted.vehicles.push({ id: id, at: at });
+      state.records.filter((r) => r.vehicleId === id).forEach((r) => state.deleted.records.push({ id: r.id, at: at }));
+      state.vehicles = state.vehicles.filter((x) => x.id !== id);
+      state.records = state.records.filter((r) => r.vehicleId !== id);
+      saveState();
+      renderCurrent();
+      toast('Mezzo eliminato');
+      break;
+    }
+    case 'filter-vehicle':
+      ui.filters.vehicle = id;
+      setView('records');
+      break;
+    case 'view-all-records':
+      ui.filters = { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' };
+      setView('records');
+      break;
+    case 'clear-filters':
+      ui.filters = { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' };
+      renderRecordsView();
+      break;
+    case 'add-item': {
+      if (!$('#recordForm')) break;
+      const items = collectItemRows();
+      items.push(blankItem());
+      renderItemList(items, items.length - 1);
+      break;
+    }
+    case 'remove-item': {
+      if (!$('#recordForm')) break;
+      let items = collectItemRows().filter((it) => it.id !== el.dataset.item);
+      if (!items.length) items = [blankItem()];
+      renderItemList(items);
+      break;
+    }
+    case 'sync-connect': {
+      const input = $('#syncToken');
+      const token = input ? input.value.trim() : '';
+      if (!token) {
+        toast('Incolla il token GitHub', true);
+        break;
+      }
+      syncCfg.token = token;
+      syncCfg.lastStatus = 'off';
+      syncCfg.lastError = '';
+      saveSyncCfg();
+      toast('Connessione in corso…');
+      await syncNow();
+      break;
+    }
+    case 'sync-now':
+      await syncNow();
+      break;
+    case 'sync-disconnect': {
+      const ok = await confirmDialog({
+        title: 'Disconnettere la sincronizzazione?',
+        message: 'Il token GitHub verrà rimosso da questo dispositivo. I dati restano sia qui sia nell\'archivio condiviso.',
+        confirmLabel: 'Disconnetti',
+      });
+      if (!ok) break;
+      syncCfg = Object.assign({}, SYNC_DEFAULTS);
+      saveSyncCfg();
+      renderData();
+      toast('Sincronizzazione disconnessa');
+      break;
+    }
+    case 'export-json':
+      exportJSON();
+      break;
+    case 'export-csv':
+      exportCSV();
+      break;
+    case 'import-json':
+      importJSON();
+      break;
+    case 'load-demo': {
+      const ok = await confirmDialog({
+        title: 'Caricare i dati di esempio?',
+        message: 'I dati attuali verranno <strong>sostituiti</strong> da due mezzi e circa venti interventi dimostrativi.',
+        confirmLabel: 'Carica esempio',
+        danger: false,
+      });
+      if (!ok) break;
+      replaceState(loadDemoData());
+      applyTheme();
+      ui.filters = { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' };
+      setView('dashboard');
+      toast('Dati di esempio caricati');
+      break;
+    }
+    case 'reset-data': {
+      const syncOn = !!(syncCfg.token && syncCfg.gistId);
+      const ok = await confirmDialog({
+        title: 'Cancellare tutti i dati?',
+        message: 'Tutti i mezzi e gli interventi verranno eliminati definitivamente' + (syncOn ? ' <strong>anche dall\'archivio condiviso, quindi su tutti i dispositivi collegati</strong>' : ' da questo dispositivo') + '. Se non hai un backup, non sarà possibile recuperarli.',
+        confirmLabel: 'Cancella tutto',
+      });
+      if (!ok) break;
+      replaceState(defaultState(), { keepTheme: true });
+      ui.filters = { year: 'all', vehicle: 'all', category: 'all', type: 'all', q: '' };
+      setView('dashboard');
+      toast('Dati cancellati');
+      break;
+    }
+    default:
+      break;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const filter = e.target.closest('[data-filter]');
+  if (filter) {
+    ui.filters[filter.dataset.filter] = filter.value;
+    renderRecordsList();
+    return;
+  }
+  if (e.target.id === 'syncAuto') {
+    syncCfg.auto = e.target.checked;
+    saveSyncCfg();
+    if (syncCfg.auto && syncCfg.token) syncNow({ silent: true });
+    return;
+  }
+  if (e.target.id === 'sortRecords') {
+    ui.sort = e.target.value;
+    renderRecordsList();
+    return;
+  }
+  if (e.target.id === 'statsYear') {
+    ui.statsYear = Number(e.target.value);
+    renderStats();
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'recordSearch') {
+    ui.filters.q = e.target.value;
+    renderRecordsList();
+  }
+  if (e.target.id === 'r_labor' || e.target.classList.contains('it-qty') || e.target.classList.contains('it-price')) {
+    updateRecordTotal();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if ($('#modalRoot').innerHTML) closeModal();
+    else if ($('#sidebar').classList.contains('open')) closeSidebar();
+  }
+});
+
+/* ---------- Avvio ---------- */
+
+applyTheme();
+setView('dashboard');
+
+// Sincronizzazione automatica all'avvio e quando il dispositivo torna online.
+if (syncCfg.token && syncCfg.auto) {
+  setTimeout(() => syncNow({ silent: true }), 600);
+}
+window.addEventListener('online', () => {
+  if (syncCfg.token && syncCfg.auto) syncNow({ silent: true });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && syncCfg.token && syncCfg.auto) {
+    syncNow({ silent: true });
+  }
+});
+
+</script>
+</body>
+</html>
